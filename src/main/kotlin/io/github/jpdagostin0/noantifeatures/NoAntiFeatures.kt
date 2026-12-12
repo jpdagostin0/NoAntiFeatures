@@ -1,6 +1,8 @@
 package io.github.jpdagostin0.noantifeatures
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
+import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
 import io.github.jpdagostin0.noantifeatures.features.Environment
 import io.github.jpdagostin0.noantifeatures.features.McVersion
 import io.github.jpdagostin0.noantifeatures.features.Platform
@@ -22,6 +24,7 @@ object NoAntiFeatures {
         )
         val path = configDir.resolve("$MOD_ID.yml")
         ConfigManager.init(path, environment)
+        ElyAccount.store = TokenStores.create(configDir, preferKeyring = client)
         LOGGER.info("Loaded config from {} ({})", path, environment)
     }
 }

@@ -6,3 +6,11 @@ author: ${author}
 website: ${website}
 api-version: '1.19'
 folia-supported: false
+commands:
+  noantifeatures:
+    description: NoAntiFeatures administration (Ely.by account link is console-only)
+    usage: /noantifeatures elyby <link|unlink|status>
+    permission: noantifeatures.admin
+permissions:
+  noantifeatures.admin:
+    default: op
