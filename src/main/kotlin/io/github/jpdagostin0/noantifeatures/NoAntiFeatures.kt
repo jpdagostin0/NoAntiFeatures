@@ -1,6 +1,12 @@
 package io.github.jpdagostin0.noantifeatures
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
+import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
+//? if >=26.2 {
+import io.github.jpdagostin0.noantifeatures.elyby.client.ElyFriendsService
+import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices
+//?}
 import io.github.jpdagostin0.noantifeatures.features.Environment
 import io.github.jpdagostin0.noantifeatures.features.McVersion
 import io.github.jpdagostin0.noantifeatures.features.Platform
@@ -22,6 +28,11 @@ object NoAntiFeatures {
         )
         val path = configDir.resolve("$MOD_ID.yml")
         ConfigManager.init(path, environment)
+        ElyAccount.store = TokenStores.create(configDir, preferKeyring = client)
+        //? if >=26.2 {
+        // The vanilla Friends List uses the Ely.by friends while elyby_friends is active
+        if (client) FriendsServices.elyby = ElyFriendsService
+        //?}
         LOGGER.info("Loaded config from {} ({})", path, environment)
     }
 }

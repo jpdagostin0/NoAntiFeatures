@@ -17,10 +17,18 @@ dependencies {
     // Provided at runtime by Minecraft (client and server) and by Paper
     compileOnly("com.google.code.gson:gson:2.10.1")
     implementation("org.spongepowered:configurate-yaml:4.2.0")
+    compileOnly("org.slf4j:slf4j-api:1.7.36")
+    // OS keyring for the ely.by refresh token (libsecret / Windows Credential Manager / macOS Keychain).
+    // Uses JNA, which the Minecraft client ships; never loaded on servers.
+    implementation("com.microsoft:credential-secure-storage:1.0.0") {
+        exclude(group = "net.java.dev.jna")
+        exclude(group = "org.slf4j")
+    }
 
     testImplementation(kotlin("stdlib"))
     testImplementation(kotlin("test"))
     testImplementation("com.google.code.gson:gson:2.10.1")
+    testImplementation("org.slf4j:slf4j-api:1.7.36")
 }
 
 tasks.test {
@@ -44,6 +52,7 @@ tasks.shadowJar {
     relocate("org.spongepowered.configurate", "$libs.configurate")
     relocate("io.leangen.geantyref", "$libs.geantyref")
     relocate("net.kyori.option", "$libs.kyori.option")
+    relocate("com.microsoft.credentialstorage", "$libs.credentialstorage")
     exclude("META-INF/maven/**", "META-INF/*.kotlin_module", "META-INF/versions/*/module-info.class", "module-info.class")
     duplicatesStrategy = DuplicatesStrategy.INCLUDE // required for mergeServiceFiles
     mergeServiceFiles()
