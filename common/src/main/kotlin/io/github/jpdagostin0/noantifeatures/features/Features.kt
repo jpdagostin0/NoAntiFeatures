@@ -53,6 +53,8 @@ object Features {
     @JvmField val SERVER_STRIP_SIGNATURES = feature("server_strip_signatures", SERVER, servers, since = "1.19.1", default = recommended)
     @JvmField val SERVER_NO_SECURE_PROFILE = feature("server_no_secure_profile", SERVER, servers, since = "1.19.1", default = recommended)
     @JvmField val SERVER_ADVERTISE_NO_REPORTS = feature("server_advertise_no_reports", SERVER, servers, since = "1.19.1", default = recommended)
+    // Integrated server (singleplayer opened to LAN): same stripping as server_strip_signatures
+    @JvmField val LAN_STRIP_SIGNATURES = feature("lan_strip_signatures", SERVER, client, since = "1.19.1", default = recommended)
 
     /** Set by the platform entrypoint before anything checks a flag. */
     @JvmStatic

@@ -48,5 +48,7 @@
   "noantifeatures.feature.server_no_secure_profile": "Don't enforce secure profile",
   "noantifeatures.feature.server_no_secure_profile.tooltip": "Let players without a signing key join.",
   "noantifeatures.feature.server_advertise_no_reports": "Advertise no chat reports",
-  "noantifeatures.feature.server_advertise_no_reports.tooltip": "Tell clients in the server list that chat can't be reported here."
+  "noantifeatures.feature.server_advertise_no_reports.tooltip": "Tell clients in the server list that chat can't be reported here.",
+  "noantifeatures.feature.lan_strip_signatures": "Strip chat signatures (LAN)",
+  "noantifeatures.feature.lan_strip_signatures.tooltip": "When your world is open to LAN, relay chat without signatures so players can't be reported."
 }

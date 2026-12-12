@@ -6,3 +6,5 @@ author: ${author}
 website: ${website}
 api-version: '1.19'
 folia-supported: false
+# PacketEvents (optional) carries server_strip_signatures and server_advertise_no_reports
+softdepend: [packetevents]
