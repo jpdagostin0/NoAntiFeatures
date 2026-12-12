@@ -103,7 +103,9 @@ AccountsApi, ElyHttp, TokenStores), `client/ElyAccountScreen` + `mixin/client/Sc
   error.login_not_exist, bogus refresh token, /complete without JWT -> 401, /authorization/login redirect
   chain, public friends paging of ErickSkrauch (57), nickname -> id incl. custom address, authserver
   name <-> UUID, file store 0600); the relocated keyring library loads libsecret through Mojang's JNA
-  5.19.1 on this machine (store created; nothing written to the keyring); dedicated server smoke runs;
+  5.19.1 on this machine (store created; nothing written to the keyring); dedicated server smoke runs
+  (26.4-fabric, 26.4-neoforge, 1.19.2-fabric) and a Paper 26.4 run where the console `status` and a
+  bogus `link` answered correctly (the console input isn't written to latest.log);
   ScreenInvoker remapped to `method_37063` on Fabric <26.1; javap of the 1.19.2/1.20.1 render overrides.
 - Untested: anything needing a real account (login success, OAuth complete, site session, friend
   add/confirm/delete, 2FA) is written from the PHP source and app.js; the screen, the Cloth button and
