@@ -17,10 +17,15 @@ dependencies {
     // Provided at runtime by Minecraft (client and server) and by Paper
     compileOnly("com.google.code.gson:gson:2.10.1")
     implementation("org.spongepowered:configurate-yaml:4.2.0")
+    // realms: Reed-Solomon error correction for the advertising skin
+    implementation("com.google.zxing:core:3.5.4")
+    // realms: logging; provided by Minecraft and Paper
+    compileOnly("org.slf4j:slf4j-api:2.0.9")
 
     testImplementation(kotlin("stdlib"))
     testImplementation(kotlin("test"))
     testImplementation("com.google.code.gson:gson:2.10.1")
+    testImplementation("org.slf4j:slf4j-api:2.0.9")
 }
 
 tasks.test {
@@ -44,6 +49,7 @@ tasks.shadowJar {
     relocate("org.spongepowered.configurate", "$libs.configurate")
     relocate("io.leangen.geantyref", "$libs.geantyref")
     relocate("net.kyori.option", "$libs.kyori.option")
+    relocate("com.google.zxing", "$libs.zxing")
     exclude("META-INF/maven/**", "META-INF/*.kotlin_module", "META-INF/versions/*/module-info.class", "module-info.class")
     duplicatesStrategy = DuplicatesStrategy.INCLUDE // required for mergeServiceFiles
     mergeServiceFiles()

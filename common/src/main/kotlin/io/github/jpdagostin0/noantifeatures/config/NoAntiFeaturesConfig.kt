@@ -34,4 +34,21 @@ class ElyByConfig {
     var siteUrl: String = "https://ely.by"
     var authserverUrl: String = "https://authserver.ely.by"
     var skinsystemUrl: String = "https://skinsystem.ely.by"
+
+    /** Servers only: what elyby_advertise publishes on the owner's Ely.by profile. */
+    var advertise: AdvertiseConfig = AdvertiseConfig()
+}
+
+@ConfigSerializable
+class AdvertiseConfig {
+    /** Public host name or IP players connect to; servers can't know it themselves. Empty: don't advertise. */
+    var address: String = ""
+
+    var port: Int = 25565
+
+    /** Shown as the Realm's name; empty: "<owner>'s server". */
+    var name: String = ""
+
+    /** Shown under the name in the Realms list. */
+    var motd: String = ""
 }

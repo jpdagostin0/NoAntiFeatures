@@ -1,6 +1,7 @@
 package io.github.jpdagostin0.noantifeatures.paper
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.advert.AdvertPublisher
 import io.github.jpdagostin0.noantifeatures.features.Environment
 import io.github.jpdagostin0.noantifeatures.features.McVersion
 import io.github.jpdagostin0.noantifeatures.features.Platform
@@ -13,5 +14,12 @@ class NoAntiFeaturesPaper : JavaPlugin() {
         val path = dataFolder.toPath().resolve("config.yml")
         ConfigManager.init(path, environment)
         logger.info("Loaded config from $path ($environment)")
+
+        // realms: keeps the advertising skin on the owner's ely.by profile in sync (elyby_advertise)
+        AdvertPublisher.start(dataFolder.toPath().resolve("advert.json"), server.minecraftVersion)
+    }
+
+    override fun onDisable() {
+        AdvertPublisher.stop()
     }
 }
