@@ -14,7 +14,17 @@ repositories {
 
 dependencies {
     compileOnly(kotlin("stdlib"))
+    // Provided at runtime by Minecraft (client and server) and by Paper
+    compileOnly("com.google.code.gson:gson:2.10.1")
     implementation("org.spongepowered:configurate-yaml:4.2.0")
+
+    testImplementation(kotlin("stdlib"))
+    testImplementation(kotlin("test"))
+    testImplementation("com.google.code.gson:gson:2.10.1")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 java {
