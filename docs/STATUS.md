@@ -48,4 +48,68 @@ FriendsServices) + `mixin/client/UserApiMinecraftMixin`. All decisions are taken
 
 ## Ely.by
 
+Code: `common/.../elyby/` (ElyAccount, ElySite/SiteSession, ElyFriends, ElyUsers, ElyProfiles,
+AccountsApi, ElyHttp, TokenStores), `client/ElyAccountScreen` + `mixin/client/ScreenInvoker`,
+`elyby/client/ElyFriendsService` (26.2+), `paper/ElyByCommand`. Live tests: `NAF_LIVE=1 ./gradlew :common:test`.
+
+- Account: `link()` POSTs account.ely.by `/api/authentication/login` (login, password, totp,
+  rememberMe=1); `errors.totp == error.totp_required` -> TotpRequired; other error codes -> readable
+  Failure messages. Only `refresh_token` is stored; JWTs come from `/api/authentication/refresh-token`
+  (cached until a minute before `expires_in`). `error.refresh_token_not_exist` = session revoked on
+  account.ely.by -> unlinked locally. `unlink()` clears the store and revokes the session
+  (`/api/authentication/logout` with the JWT) on a background thread. `elyby.username` in the config
+  records the linked login (informational).
+- Site session (`ElyAccount.site()`): GET `{site}/authorization/login` (sets PHPSESSID, 302 to
+  `account.ely.by/oauth2/v1/ely?scope=account_info,account_email&state=..&redirect_uri=..`); client_id
+  from the path, scope commas -> spaces (what the accounts frontend does; the API rejects the comma form
+  with invalid_scope); POST `{accounts}/api/oauth2/v1/complete?<query>` with `Authorization: Bearer <JWT>`
+  (retried with `accept=1` on accept_required); follow `redirectUri` (`/authorization/oauth?code&state`)
+  in the cookie jar; identity from `alight.service.currentUser` on the home page (id 0 = guest).
+  Cached; re-established on 401/403, redirect to /authorization/login or `{"error":"error_login"}`;
+  failed logins retried at most once a minute. CSRF: none: app.js's jQuery client posts plain
+  form data with cookies (`X-Requested-With: XMLHttpRequest` is sent for `/api/*` only; pages answer
+  XHRs with a JSON fragment instead of HTML).
+- Friends: GET `/api/legacy/users/<id>/friends?limit=100&offset=N` (paged; statuses online/offline,
+  wait = OUTGOING, wait-accept = INCOMING; pending only visible to the owner, so the linked account's
+  own list goes through its session). Changes: POST `/api/legacy/friends/{add,confirm,delete}` with
+  `userId=<id>` (field and URLs from the friends page's `alight.service.friendsActions` + app.js
+  friendCtrl); success = `"error":"success"`. `add` confirms when they already asked.
+  `ElyFriends.mine()` (added, throws instead of returning empty) is the own list for the Friends UI.
+- Nickname -> site id: no JSON lookup exists (`/api/legacy/users/<nick>` has no route, `ely.by/<nick>`
+  only works for custom addresses): `/api/legacy/search?term=<nick>` (>= 3 chars, 5 hits) gives the
+  profile href; `/u<id>` or the profile page's `wallId = <id>`. Gap: an exact nickname that ranks below 5
+  prefix matches isn't found. Ids seen in friend lists are cached.
+- Nickname <-> Minecraft UUID: authserver `POST /api/profiles/minecraft` (batches of 100),
+  `GET /session/profile/<uuid>` (`ElyProfiles`).
+- Token store: clients use the OS keyring via `com.microsoft:credential-secure-storage` 1.0.0
+  (libsecret / Windows Credential Manager / macOS Keychain; shaded + relocated to
+  `...libs.credentialstorage`, uses the JNA Minecraft ships), falling back to
+  `config/noantifeatures-elyby.token` (0600, atomic write); dedicated servers use the file; Paper uses
+  `plugins/NoAntiFeatures/noantifeatures-elyby.token`. Set in `NoAntiFeatures.init` / Paper `onEnable`.
+- Client UI (all 8 nodes): Cloth config screen gets an "Ely.by account..." button top-left
+  (`ConfigBuilder.setAfterInitConsumer` + `ScreenInvoker` accessor); `ElyAccountScreen` has username,
+  masked password (`setFormatter`, `addFormatter` on >=1.21.11), 2FA code, Link/Unlink/Done; login runs
+  on a daemon thread, result applied via `Minecraft.execute`; the password box is cleared on every attempt.
+- Paper: `/noantifeatures elyby link <user> <password> [totp] | unlink | status`; link/unlink refuse
+  non-console senders; login runs async. (Registers the `noantifeatures` command in plugin.yml.)
+- elyby_friends (26.2+, 26.4 nodes): `ElyFriendsService` is set as `FriendsServices.elyby` in
+  `NoAntiFeatures.init` (client only); SwitchingFriendsService uses it per call while the flag
+  is active. getFriendData: own site list -> UUIDs -> FriendData (site users without a Minecraft profile
+  are skipped); not linked -> UNAUTHORIZED, network -> CONNECTION_ISSUE. add/accept/decline/revoke/remove
+  map to ElyFriends add/remove by nickname (from the last list or the authserver). Presence: friends'
+  site online flag (ONLINE/OFFLINE); our own presence isn't published (Ely.by has no presence API).
+  updateFriendSettings is local only. Poll intervals 1 minute.
+- Verified: `./gradlew build` all nodes; live tests against ely.by without an account (bogus login ->
+  error.login_not_exist, bogus refresh token, /complete without JWT -> 401, /authorization/login redirect
+  chain, public friends paging of ErickSkrauch (57), nickname -> id incl. custom address, authserver
+  name <-> UUID, file store 0600); the relocated keyring library loads libsecret through Mojang's JNA
+  5.19.1 on this machine (store created; nothing written to the keyring); dedicated server smoke runs;
+  ScreenInvoker remapped to `method_37063` on Fabric <26.1; javap of the 1.19.2/1.20.1 render overrides.
+- Untested: anything needing a real account (login success, OAuth complete, site session, friend
+  add/confirm/delete, 2FA) is written from the PHP source and app.js; the screen, the Cloth button and
+  the Friends List are untested in a client (compile only).
+- FriendsServices.select uses the Ely.by service whenever elyby_friends is active,
+  also on genuine Mojang accounts (default profile turns it on); consider requiring
+  `ElyAccount.isLinked || AuthServer.kind == ELYBY` there.
+
 ## Realms
