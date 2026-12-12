@@ -79,6 +79,21 @@ class ElyByTest {
     }
 
     @Test
+    fun profileIds() {
+        live()
+        val erick = java.util.UUID.fromString("ffc8fdc9-5824-509e-8a57-c99b940fb996")
+        assertEquals(erick, ElyProfiles.idOf("erickskrauch"))
+        assertEquals("ErickSkrauch", ElyProfiles.nameOf(erick))
+        // not cached yet: goes through /session/profile/<uuid>
+        assertEquals("_Viktor_", ElyProfiles.nameOf(java.util.UUID.fromString("820790ee-96b3-58af-bff8-863870cf5894")))
+        val names = ElyFriends.of("ErickSkrauch").map { it.nickname }
+        val ids = ElyProfiles.idsOf(names + "zz_noaf_nonexistent_user_42")
+        println("${ids.size} of ${names.size} friends have a Minecraft profile")
+        assertTrue(ids.size > names.size / 2)
+        assertNull(ids["zz_noaf_nonexistent_user_42"])
+    }
+
+    @Test
     fun publicFriends() {
         live()
         val friends = ElyFriends.of("ErickSkrauch")

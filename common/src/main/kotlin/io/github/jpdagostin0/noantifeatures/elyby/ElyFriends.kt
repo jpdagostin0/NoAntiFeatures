@@ -4,6 +4,7 @@ import io.github.jpdagostin0.noantifeatures.config.ConfigManager
 import io.github.jpdagostin0.noantifeatures.elyby.ElyHttp.long
 import io.github.jpdagostin0.noantifeatures.elyby.ElyHttp.obj
 import io.github.jpdagostin0.noantifeatures.elyby.ElyHttp.string
+import java.io.IOException
 import java.net.URI
 
 /**
@@ -25,6 +26,15 @@ object ElyFriends {
     } catch (e: Exception) {
         ElyHttp.LOGGER.warn("Could not read the ely.by friends of {}", nickname, e)
         emptyList()
+    }
+
+    /**
+     * The linked account's own list, pending requests included. Unlike [of] it throws (IOException)
+     * when no account is linked or ely.by can't be reached, so callers can tell "no friends" from an error.
+     */
+    fun mine(): List<ElyFriend> {
+        val site = ElyAccount.site() ?: throw IOException("No ely.by site session (not linked, or ely.by unreachable)")
+        return list(site.userId, site)
     }
 
     /** Send or accept a request (accept when they already asked). Blocking; needs a linked account. */
@@ -70,7 +80,8 @@ object ElyFriends {
         while (true) {
             val path = "/api/legacy/users/$userId/friends?limit=$PAGE&offset=$offset"
             val body = site?.send("GET", path)?.body ?: ElyHttp.get(siteUri(path)).body()
-            val extra = ElyHttp.jsonObject(body)?.obj("extra") ?: break
+            val extra = ElyHttp.jsonObject(body)?.obj("extra")
+                ?: if (offset == 0) throw IOException("Unexpected ely.by friends answer: ${body.take(200)}") else break
             val data = extra.get("data")?.takeIf { it.isJsonArray }?.asJsonArray ?: break
             for (element in data) {
                 val entry = element.takeIf { it.isJsonObject }?.asJsonObject ?: continue
