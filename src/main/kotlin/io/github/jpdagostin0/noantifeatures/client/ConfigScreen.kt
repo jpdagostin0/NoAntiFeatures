@@ -17,6 +17,7 @@ object ConfigScreen {
             .setParentScreen(parent)
             .setTitle(Component.translatable("config.noantifeatures.title"))
             .setSavingRunnable(ConfigManager::save)
+            .setAfterInitConsumer(ElyAccountScreen::addOpenButton)
         val entries = builder.entryBuilder()
 
         builder.getOrCreateCategory(Component.translatable("config.noantifeatures.category.general"))
