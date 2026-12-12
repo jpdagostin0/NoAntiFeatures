@@ -32,6 +32,11 @@ object AdvertDiscovery {
         Thread(task, "NoAntiFeatures Realms discovery").apply { isDaemon = true }
     }
 
+    /** Per-account listing and skin downloads run in parallel; ely.by answers each slowly. */
+    private val workers = Executors.newFixedThreadPool(8) { task ->
+        Thread(task, "NoAntiFeatures Realms discovery worker").apply { isDaemon = true }
+    }
+
     @Volatile
     private var adverts: List<Advert> = emptyList()
 
@@ -73,7 +78,9 @@ object AdvertDiscovery {
         loadCache()
         val people = linkedMapOf(nickname.lowercase() to nickname)
         for (friend in friends(nickname)) people.putIfAbsent(friend.lowercase(), friend)
-        val found = people.values.flatMap(::advertsOf)
+        val found = people.values
+            .map { person -> CompletableFuture.supplyAsync({ advertsOf(person) }, workers) }
+            .flatMap { it.join() }
         val latest = found.groupBy { it.key }.values
             .map { versions -> versions.maxBy { it.published } }
             .sortedWith(compareBy({ !it.owner.equals(nickname, ignoreCase = true) }, { it.owner.lowercase() }, { it.name.lowercase() }))

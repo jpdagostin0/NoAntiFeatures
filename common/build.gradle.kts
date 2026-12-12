@@ -20,12 +20,12 @@ dependencies {
     // realms: Reed-Solomon error correction for the advertising skin
     implementation("com.google.zxing:core:3.5.4")
     // realms: logging; provided by Minecraft and Paper
-    compileOnly("org.slf4j:slf4j-api:2.0.9")
+    compileOnly("org.slf4j:slf4j-api:1.7.36")
 
     testImplementation(kotlin("stdlib"))
     testImplementation(kotlin("test"))
     testImplementation("com.google.code.gson:gson:2.10.1")
-    testImplementation("org.slf4j:slf4j-api:2.0.9")
+    testImplementation("org.slf4j:slf4j-api:1.7.36")
 }
 
 tasks.test {

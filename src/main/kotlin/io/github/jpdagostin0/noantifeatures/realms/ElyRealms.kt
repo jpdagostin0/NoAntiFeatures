@@ -5,9 +5,9 @@ import com.mojang.realmsclient.exception.RealmsServiceException
 import io.github.jpdagostin0.noantifeatures.NoAntiFeatures
 import io.github.jpdagostin0.noantifeatures.advert.Advert
 import io.github.jpdagostin0.noantifeatures.advert.AdvertDiscovery
-import io.github.jpdagostin0.noantifeatures.advert.AuthEnvironment
 import io.github.jpdagostin0.noantifeatures.advert.RealmsJson
 import io.github.jpdagostin0.noantifeatures.features.Features
+import io.github.jpdagostin0.noantifeatures.userapi.AuthServer
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
 import java.util.concurrent.ConcurrentHashMap
@@ -38,7 +38,7 @@ object ElyRealms {
 
     /** True when the real Realms service must not be contacted. */
     @JvmStatic
-    fun takeover(): Boolean = active && (AuthEnvironment.thirdPartyAuth || !mojangSession())
+    fun takeover(): Boolean = active && (AuthServer.isThirdParty || !mojangSession())
 
     //? if <1.21.11 {
     /*private fun mojangSession() = Minecraft.getInstance().user.type == User.Type.MSA
@@ -78,8 +78,9 @@ object ElyRealms {
     }
 
     private fun adverts(path: String): List<Advert> {
-        val minecraft = Minecraft.getInstance()
-        val nickname = minecraft.user.name
+        // Realms requests can start while Minecraft is still being constructed (26.4 feature flags)
+        val minecraft: Minecraft = (Minecraft.getInstance() as Minecraft?) ?: return AdvertDiscovery.current()
+        val nickname: String = (minecraft.user as net.minecraft.client.User?)?.name ?: return AdvertDiscovery.current()
         val list = path == "worlds" || path == "worlds/listUserWorldsOfType/any"
         // Realms requests normally run on worker threads; never wait on the render thread
         val adverts = if (list && !minecraft.isSameThread) {

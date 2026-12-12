@@ -62,7 +62,7 @@ unused top-left 8x8. ely.by stores uploads byte for byte (`/storage/skins/<md5>.
   `elyby.advertise.{address,port,name,motd}`. State: `config/noantifeatures-advert.json`,
   `plugins/NoAntiFeatures/advert.json`.
 - elyby_realms (client, all nodes): RealmsClientMixin hooks `RealmsClient.execute` (26.4:
-  `execute(Request, boolean)`). Ely.by sessions (authlib-injector/Loki properties or agent, or non-MSA
+  `execute(Request, boolean)`). Ely.by sessions (`AuthServer.isThirdParty`, or non-MSA
   user type <1.21.11) get local answers and never reach Mojang; Mojang sessions keep real Realms with
   adverts appended to `worlds`. RealmsAvailabilityMixin (1.21.1+) returns SUCCESS for Ely.by sessions.
   RealmsMainScreenMixin: Play on an advert joins through ConnectScreen. Discovery: ElyFriends.of(own
