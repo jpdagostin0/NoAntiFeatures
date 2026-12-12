@@ -27,11 +27,12 @@ Verified (dedicated servers, port 25602/25612, status ping script + minecraft-pr
   false on 26.4-fabric, Paper 26.4, Paper 1.20.4 (Spigot-mapped path).
 - Chat: second bot receives `system_chat` (decorated `chat.type.text`) with strip on and
   `player_chat` with it off, on 1.21.11-fabric/neoforge, 1.21.1-fabric/neoforge, 1.20.1-fabric,
-  1.19.2-fabric and Paper 1.20.4. 26.4 has no bot client: the handler was confirmed applied to
+  1.19.2-fabric, Paper 1.20.4, and Paper 26.4 (1.21.11 bot through a temporary ViaBackwards).
+  No bot speaks 26.4 for the mod nodes: the handler was confirmed applied to
   `ServerGamePacketListenerImpl` on 26.4-fabric/neoforge by force-loading the class.
 
 Untested / gaps:
-- Chat stripping on 26.4 (mod and Paper) not exercised end to end; Paper 1.19.1-1.19.2 login-key
+- Chat stripping on 26.4 mod servers not exercised end to end; Paper 1.19.1-1.19.2 login-key
   drop and header drop untested; signed clients (online mode) untested: bots are offline/unsigned.
 - lan_strip_signatures: compiles, untested in a client.
 - Paper: final-field write needs `setAccessible`; a future JDK that forbids final-field mutation
