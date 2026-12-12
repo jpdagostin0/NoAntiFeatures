@@ -69,6 +69,6 @@ unused top-left 8x8. ely.by stores uploads byte for byte (`/storage/skins/<md5>.
   name) + own name -> public `GET /api/legacy/skins?uploader=<nick>&sort=time` -> decode (cache by
   md5, `config/noantifeatures-realms-cache.txt`), refreshed at most every 5 min on a daemon thread.
 - Gaps: the site's skin edit form (name/tags of the uploaded skin) is unknown without an account, so
-  adverts keep the default name; upload/delete untested against a real account. Realms button on the
-  title screen still needs allowsMultiplayer (ignore_chat_restrictions). Client behaviour
+  adverts keep the default name; upload/delete untested against a real account. The title screen's Realms
+  button needs allowsMultiplayer/REALMS_ALLOWED (ignore_chat_restrictions provides it). Client behaviour
   compiles, untested in a client.

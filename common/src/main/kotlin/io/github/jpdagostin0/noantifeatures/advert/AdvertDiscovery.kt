@@ -107,7 +107,6 @@ object AdvertDiscovery {
     /** Adverts [nickname] uploaded; skins someone else's server encodes are ignored. */
     internal fun advertsOf(nickname: String): List<Advert> = try {
         SkinCatalog.uploads(nickname)
-            .filter { !it.slim } // advertising skins are always classic
             .mapNotNull(::decode)
             .filter { it.owner.equals(nickname, ignoreCase = true) }
     } catch (e: Exception) {
