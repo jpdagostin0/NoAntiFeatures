@@ -1,0 +1,6 @@
+{
+  "config.noantifeatures.title": "NoAntiFeatures",
+  "config.noantifeatures.category.general": "General",
+  "config.noantifeatures.enabled": "Enabled",
+  "config.noantifeatures.enabled.tooltip": "Master switch for the mod."
+}

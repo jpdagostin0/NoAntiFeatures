@@ -1,0 +1,31 @@
+# gradle
+.gradle/
+.kotlin/
+build/
+out/
+classes/
+
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# eclipse / vscode
+.settings/
+.vscode/
+bin/
+.classpath
+.project
+*.launch
+
+# dev runs (one dir per version node, plus run/paper)
+run/
+
+# java
+hs_err_*.log
+replay_*.log
+*.hprof
+*.jfr
+
+*.DS_Store

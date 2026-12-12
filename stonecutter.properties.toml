@@ -1,0 +1,81 @@
+# See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
+mod.id = "noantifeatures"
+mod.name = "NoAntiFeatures"
+mod.group = "io.github.jpdagostin0"
+mod.version = "0.1.0"
+mod.description = "Removes anti-features from Minecraft."
+mod.author = "jpdagostin0"
+mod.license = "All-Rights-Reserved"
+mod.sources = "https://github.com/jpdagostin0/NoAntiFeatures"
+
+deps.fabric_loader = "0.20.1"
+deps.fabric_kotlin = "1.14.4+kotlin.2.5.0"
+loomx.loom_version = "1.20.2"
+
+
+["1.19.2"]
+mod.mc_releases = ["1.19.2"]
+
+[fabric."1.19.2"]
+mod.mc_compat = "1.19.2"
+deps.fabric_api = "0.77.0+1.19.2"
+deps.modmenu = "4.1.2"
+deps.cloth_config = "8.3.134"
+
+
+["1.20.1"]
+mod.mc_releases = ["1.20", "1.20.1"]
+
+[fabric."1.20.1"]
+mod.mc_compat = ">=1.20 <=1.20.1"
+deps.fabric_api = "0.92.13+1.20.1"
+deps.modmenu = "7.2.2"
+deps.cloth_config = "11.1.136"
+
+
+["1.21.1"]
+mod.mc_releases = ["1.21", "1.21.1"]
+
+[fabric."1.21.1"]
+mod.mc_compat = ">=1.21 <=1.21.1"
+deps.fabric_api = "0.116.19+1.21.1"
+deps.modmenu = "11.0.5"
+deps.cloth_config = "15.0.140"
+
+[neoforge."1.21.1"]
+mod.mc_compat = "[1.21, 1.21.1]"
+deps.neo_loader = "21.1.268"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "15.0.140"
+
+
+["1.21.11"]
+mod.mc_releases = ["1.21.11"]
+
+[fabric."1.21.11"]
+mod.mc_compat = "1.21.11"
+deps.fabric_api = "0.141.7+1.21.11"
+deps.modmenu = "17.0.1"
+deps.cloth_config = "21.11.153"
+
+[neoforge."1.21.11"]
+mod.mc_compat = "[1.21.11]"
+deps.neo_loader = "21.11.48"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "21.11.153"
+
+
+["26.4"]
+mod.mc_releases = ["26.4"]
+
+[fabric."26.4"]
+mod.mc_compat = "~26.4"
+deps.fabric_api = "0.169.3+26.4"
+deps.modmenu = "22.0.0-rc.1"
+deps.cloth_config = "26.4.162"
+
+[neoforge."26.4"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.neo_loader = "26.4.0.24-beta"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "26.4.162"
