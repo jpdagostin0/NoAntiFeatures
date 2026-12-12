@@ -21,6 +21,9 @@
       "io.github.jpdagostin0.noantifeatures.fabric.ModMenuIntegration"
     ]
   },
+  "mixins": [
+    "noantifeatures.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=${loader}",
     "minecraft": "${minecraft}",

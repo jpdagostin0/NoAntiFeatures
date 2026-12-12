@@ -24,6 +24,8 @@ repositories {
     }
 }
 
+apply(from = rootProject.file("gradle/mixin-index.gradle.kts"))
+
 val common: Configuration = configurations.create("common")
 
 dependencies {

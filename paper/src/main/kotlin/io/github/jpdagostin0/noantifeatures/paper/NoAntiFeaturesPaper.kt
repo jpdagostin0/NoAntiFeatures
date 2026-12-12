@@ -1,12 +1,17 @@
 package io.github.jpdagostin0.noantifeatures.paper
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.features.Environment
+import io.github.jpdagostin0.noantifeatures.features.McVersion
+import io.github.jpdagostin0.noantifeatures.features.Platform
 import org.bukkit.plugin.java.JavaPlugin
 
 class NoAntiFeaturesPaper : JavaPlugin() {
     override fun onEnable() {
+        // "1.21.11-R0.1-SNAPSHOT" / "26.4.build.64-alpha" -> leading numeric part
+        val environment = Environment(McVersion.parse(server.bukkitVersion), Platform.PAPER)
         val path = dataFolder.toPath().resolve("config.yml")
-        ConfigManager.init(path)
-        logger.info("Loaded config from $path")
+        ConfigManager.init(path, environment)
+        logger.info("Loaded config from $path ($environment)")
     }
 }

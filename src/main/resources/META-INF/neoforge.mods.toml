@@ -11,6 +11,9 @@ authors = "${author}"
 description = "${description}"
 displayURL = "${sources}"
 
+[[mixins]]
+config = "noantifeatures.mixins.json"
+
 [[dependencies.noantifeatures]]
 modId = "minecraft"
 type = "required"

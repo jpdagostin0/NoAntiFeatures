@@ -1,6 +1,9 @@
 package io.github.jpdagostin0.noantifeatures
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.features.Environment
+import io.github.jpdagostin0.noantifeatures.features.McVersion
+import io.github.jpdagostin0.noantifeatures.features.Platform
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.nio.file.Path
@@ -12,9 +15,13 @@ object NoAntiFeatures {
     @JvmField
     val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
 
-    fun init(configDir: Path) {
+    fun init(configDir: Path, minecraftVersion: String, client: Boolean) {
+        val environment = Environment(
+            McVersion.parse(minecraftVersion),
+            if (client) Platform.CLIENT else Platform.MOD_SERVER,
+        )
         val path = configDir.resolve("$MOD_ID.yml")
-        ConfigManager.init(path)
-        LOGGER.info("Loaded config from {}", path)
+        ConfigManager.init(path, environment)
+        LOGGER.info("Loaded config from {} ({})", path, environment)
     }
 }

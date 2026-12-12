@@ -22,6 +22,8 @@ repositories {
     maven("https://maven.terraformersmc.com/releases/") { name = "TerraformersMC" }
 }
 
+apply(from = rootProject.file("gradle/mixin-index.gradle.kts"))
+
 val common: Configuration = configurations.create("common")
 
 dependencies {
