@@ -2,10 +2,10 @@
 mod.id = "noantifeatures"
 mod.name = "NoAntiFeatures"
 mod.group = "io.github.jpdagostin0"
-mod.version = "0.1.0"
+mod.version = "1.0.0"
 mod.description = "Removes anti-features from Minecraft."
 mod.author = "jpdagostin0"
-mod.license = "All-Rights-Reserved"
+mod.license = "BSD-2-Clause"
 mod.sources = "https://github.com/jpdagostin0/NoAntiFeatures"
 
 deps.fabric_loader = "0.20.1"

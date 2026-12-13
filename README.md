@@ -1,6 +1,61 @@
 # NoAntiFeatures
 
-Minecraft mod (Fabric, NeoForge) and Paper plugin, written in Kotlin.
+Removes Minecraft's anti-features: telemetry, chat signing and reporting, account restrictions,
+and the parts of the game that only work with a Mojang account. Ships as a mod for Fabric and
+NeoForge (client and server) and as a Paper plugin.
+
+## Features
+
+Every feature is a flag that can be turned on or off on its own. Flags follow the selected
+profile unless set explicitly:
+
+- **Vanilla**: nothing changed.
+- **Recommended** (default): everything below except `no_profile_key`.
+- **Maximal**: everything.
+
+Flags are checked when they act, so most changes apply without a restart.
+
+### Client
+
+| Flag | What it does |
+|------|--------------|
+| `disable_telemetry` | Never sends telemetry events to Mojang. |
+| `no_chat_signing` | Sends chat and commands unsigned, so messages can't be reported. |
+| `no_profile_key` | Never fetches or sends the chat signing key pair. |
+| `hide_trust_indicators` | Hides the "Not Secure" / "Modified" markers next to chat messages. |
+| `hide_secure_chat_toast` | Hides the "Chat messages can't be verified" toast. |
+| `hide_report_button` | Removes the player report buttons (Social Interactions, pause menu, player options). |
+| `ignore_chat_restrictions` | Ignores account flags that disable chat, multiplayer or Realms. |
+| `bypass_global_ban` | Keeps the multiplayer menus usable on a globally banned account (servers can still refuse you). |
+| `disable_profanity_filter` | Ignores the account's profanity filter setting. |
+| `lan_strip_signatures` | Relays chat unsigned when your world is opened to LAN. |
+
+### Servers (Fabric, NeoForge, Paper)
+
+| Flag | What it does |
+|------|--------------|
+| `server_strip_signatures` | Relays player chat as unsigned system messages, so it can't be reported. |
+| `server_no_secure_profile` | Lets players without a signing key join (`enforce-secure-profile` off). |
+| `server_advertise_no_reports` | Tells clients in the server list that chat can't be reported here. |
+| `server_realm_info` | Adds a name, MOTD and owner to the status response, shown by clients that join the server as a Realm. |
+
+On Paper, `server_strip_signatures`, `server_advertise_no_reports` and `server_realm_info` need the
+[PacketEvents](https://modrinth.com/plugin/packetevents) plugin.
+
+### Ely.by
+
+For players on [Ely.by](https://ely.by) accounts (authlib-injector or Loki launchers). Link your
+Ely.by site account from the config screen ("Ely.by account..."); only a login token is stored, in
+the OS keyring when one is available, never the password.
+
+| Flag | What it does |
+|------|--------------|
+| `elyby_stub_services` | Answers Mojang-only services (attributes, certificates, blocklist, reports, telemetry) locally instead of failing. |
+| `elyby_friends` | Fills the Friends List (26.2+) with your Ely.by friends: list, add, accept, remove, online status. |
+| `elyby_realms` | Makes the Realms menu work: lists servers your Ely.by friends advertise, and the invite code box (26.x) accepts a server address. Servers joined this way stay in the list with their live status and players. |
+| `elyby_advertise` | (Servers) Publishes the server's address as an advertising skin on the owner's Ely.by profile, so friends see it in their Realms menu. On Paper, link the account from the console with `/noantifeatures elyby link`. |
+
+Joining a server through the Realms invite code box also works on Mojang accounts.
 
 ## Targets
 
