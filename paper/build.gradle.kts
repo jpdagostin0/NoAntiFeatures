@@ -14,16 +14,21 @@ val modProps: Map<String, String> = rootProject.file("stonecutter.properties.tom
 }
 
 version = modProps.getValue("mod.version")
+// PacketEvents plugin the chat features are built against (and the dev server downloads)
+val packetEvents = "2.15.0"
 base.archivesName = "${modProps.getValue("mod.id")}-paper"
 
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/") { name = "PaperMC" }
+    maven("https://repo.codemc.io/repository/maven-releases/") { name = "CodeMC" }
 }
 
 dependencies {
     // Oldest supported API; the same jar loads on every Paper release since 1.19
     compileOnly("io.papermc.paper:paper-api:1.19.4-R0.1-SNAPSHOT")
+    // Packet features use the PacketEvents plugin at runtime (GPL-3.0, so it is not shaded in)
+    compileOnly("com.github.retrooper:packetevents-spigot:$packetEvents")
     implementation(kotlin("stdlib"))
     implementation(project(":common", "bundle"))
 }
@@ -70,6 +75,9 @@ tasks {
     runServer {
         // Dev server for the newest release; run dir is ../run/paper
         minecraftVersion("26.4")
+        downloadPlugins {
+            github("retrooper", "packetevents", "v$packetEvents", "packetevents-spigot-$packetEvents.jar")
+        }
         runDirectory = rootProject.layout.projectDirectory.dir("run/paper")
         javaLauncher = project.javaToolchains.launcherFor {
             languageVersion = JavaLanguageVersion.of(25)

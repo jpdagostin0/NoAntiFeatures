@@ -14,3 +14,5 @@ commands:
 permissions:
   noantifeatures.admin:
     default: op
+# PacketEvents (optional) carries server_strip_signatures and server_advertise_no_reports
+softdepend: [packetevents]
