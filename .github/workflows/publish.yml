@@ -4,7 +4,7 @@ name: Publish
 # The version comes from mod.version in stonecutter.properties.toml; bump it before running.
 #
 # Repository secrets: MODRINTH_TOKEN (PAT with create/read/write versions), HANGAR_TOKEN (create_version)
-# Repository variables: MODRINTH_PROJECT_ID, HANGAR_PROJECT (Hangar slug, defaults to NoAntiFeatures)
+# Repository variables or secrets: MODRINTH_PROJECT_ID, HANGAR_PROJECT (Hangar slug, defaults to NoAntiFeatures)
 
 on:
   workflow_dispatch:
@@ -81,7 +81,7 @@ jobs:
         if: inputs.modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
         run: |
           test -n "$MODRINTH_TOKEN" || { echo "::error::MODRINTH_TOKEN secret is not set"; exit 1; }
           test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID variable is not set"; exit 1; }
@@ -91,7 +91,7 @@ jobs:
         if: inputs.hangar
         env:
           HANGAR_TOKEN: ${{ secrets.HANGAR_TOKEN }}
-          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT || secrets.HANGAR_PROJECT }}
         run: |
           test -n "$HANGAR_TOKEN" || { echo "::error::HANGAR_TOKEN secret is not set"; exit 1; }
           [ -n "$HANGAR_PROJECT" ] || unset HANGAR_PROJECT
