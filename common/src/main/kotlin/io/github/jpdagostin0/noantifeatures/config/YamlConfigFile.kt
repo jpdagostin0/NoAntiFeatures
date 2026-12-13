@@ -1,5 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.config
 
+import io.github.jpdagostin0.noantifeatures.features.Toggle
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.NodeStyle
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader
@@ -12,6 +13,7 @@ class YamlConfigFile<T : Any>(val path: Path, private val type: Class<T>) {
         .path(path)
         .nodeStyle(NodeStyle.BLOCK)
         .indent(2)
+        .defaultOptions { options -> options.serializers { it.register(Toggle::class.java, ToggleSerializer) } }
         .build()
 
     /** Reads the file (creating it with defaults if absent) and writes back any missing keys. */

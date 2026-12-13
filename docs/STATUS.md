@@ -64,8 +64,10 @@ Untested / gaps:
   (JEP 500) would turn server_no_secure_profile into a logged warning.
 - Paper with enforce-secure-profile on and server_no_secure_profile off: chat is still converted,
   but Paper keeps tracking the signed messages the client never acknowledges (kick after 4096).
-- Config: unquoted `ON`/`OFF` in the YAML are read as booleans by YAML 1.1 and fail to load
-  (`Invalid enum constant ... got false`); write `'ON'`/`'OFF'` (config loading issue).
+- Config: unquoted `ON`/`OFF` (YAML 1.1 booleans) now load through `config/ToggleSerializer` and are
+  written back quoted (YamlConfigFileTest; 1.19.2-fabric server smoke with `OFF`/`off`).
+- 1.19.2: `OutgoingPlayerChatMessage.Tracked`/`NotTracked` have one accessor each (a two-target
+  accessor left NotTracked's `message` mapped to Tracked's intermediary name).
 
 ## User API
 
@@ -94,7 +96,7 @@ FriendsServices) + `mixin/client/UserApiMinecraftMixin`. All decisions are taken
 - NeoForge 1.21.x builds the UserApiService before mods are constructed (Fabric and NeoForge 26.4 don't);
   until the config is loaded, stubbing is assumed on Ely.by only.
 - **elyby plug-in point (26.2+)**: set `FriendsServices.elyby = <Ely.by FriendsService>` at client
-  startup. When `elyby_friends` is active it is used for every call (else stub on third-party auth,
+  startup. When `FriendsServices.elyFriendsActive()` (flag + Ely.by account + linked) it is used for every call (else stub on third-party auth,
   else Mojang's), and `UserApiServices.filter` adds FRIENDS_ENABLED + ACCEPT_FRIEND_INVITES so the
   Friends UI shows. Don't add a second mixin on `createFriendsService`.
 - Verified: `./gradlew build` all nodes; javap of every target on all Fabric merged jars and NeoForge
@@ -173,9 +175,11 @@ AccountsApi, ElyHttp, TokenStores), `client/ElyAccountScreen` + `mixin/client/Sc
 - Untested: anything needing a real account (login success, OAuth complete, site session, friend
   add/confirm/delete, 2FA) is written from the PHP source and app.js; the screen, the Cloth button and
   the Friends List are untested in a client (compile only).
-- FriendsServices.select uses the Ely.by service whenever elyby_friends is active,
-  also on genuine Mojang accounts (default profile turns it on); consider requiring
-  `ElyAccount.isLinked || AuthServer.kind == ELYBY` there.
+- FriendsServices uses the Ely.by service only while elyby_friends is active AND the game account is
+  Ely.by (`AuthServer.isElyBy`) AND a site account is linked: friend ids are Ely.by profiles (wrong on
+  Mojang accounts), and unlinked the service could only answer UNAUTHORIZED. Otherwise stub/Mojang as
+  before. `ElyAccount.isLinked` is cached (reset on link/unlink/store change), so the per-call check
+  doesn't hit the keyring.
 
 ## Realms
 

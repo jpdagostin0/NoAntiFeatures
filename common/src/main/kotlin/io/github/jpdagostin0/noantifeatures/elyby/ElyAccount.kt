@@ -11,9 +11,17 @@ object ElyAccount {
     /** Where the refresh token lives; each platform sets this at startup. */
     @JvmStatic
     var store: TokenStore = TokenStore.None
+        set(value) {
+            field = value
+            linked = null
+        }
+
+    /** Cached so per-frame callers don't hit the keyring; reset on link/unlink. */
+    @Volatile
+    private var linked: Boolean? = null
 
     /** True when a refresh token is stored. */
-    val isLinked: Boolean get() = store.load() != null
+    val isLinked: Boolean get() = linked ?: (store.load() != null).also { linked = it }
 
     private var access: AccountsApi.AccessToken? = null
     private var session: SiteSession? = null
@@ -48,6 +56,7 @@ object ElyAccount {
                     ElyHttp.LOGGER.warn("Could not store the Ely.by refresh token", e)
                     return LinkResult.Failure("Logged in, but the token could not be saved: ${e.message}")
                 }
+                linked = true
                 rememberUsername(login)
                 LinkResult.Success
             }
@@ -59,6 +68,7 @@ object ElyAccount {
         val refreshToken = store.load()
         val token = access
         store.clear()
+        linked = false
         access = null
         session = null
         rememberUsername("")

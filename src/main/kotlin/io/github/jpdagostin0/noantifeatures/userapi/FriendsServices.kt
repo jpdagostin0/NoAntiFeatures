@@ -5,6 +5,7 @@ import com.mojang.authlib.services.FriendsService
 import com.mojang.authlib.services.FriendsService.ResultCode
 import com.mojang.authlib.services.response.FriendData
 import com.mojang.authlib.services.response.PresenceResponse
+import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
 import io.github.jpdagostin0.noantifeatures.features.Features
 import java.time.Duration
 import java.util.Optional
@@ -13,7 +14,8 @@ import java.util.function.Consumer
 
 /**
  * The client's FriendsService (26.2+), chosen per call:
- * 1. elyby_friends active and [elyby] set: the Ely.by-backed service;
+ * 1. elyby_friends active, [elyby] set, playing on an Ely.by account with the site account linked:
+ *    the Ely.by-backed service (its friend ids are Ely.by profiles, meaningless on Mojang);
  * 2. [UserApiServices.stubbing] (third-party auth, elyby_stub_services): [StubFriendsService];
  * 3. otherwise Mojang's own service.
  */
@@ -29,12 +31,13 @@ object FriendsServices {
 
     /** The Ely.by friends list replaces Mojang's; UserApiServices.filter then enables the Friends UI. */
     @JvmStatic
-    fun elyFriendsActive(): Boolean = elyby != null && Features.ELYBY_FRIENDS.isActive()
+    fun elyFriendsActive(): Boolean =
+        elyby != null && Features.ELYBY_FRIENDS.isActive() && AuthServer.isElyBy && ElyAccount.isLinked
 
     internal fun select(original: FriendsService): FriendsService {
         val ely = elyby
         return when {
-            ely != null && Features.ELYBY_FRIENDS.isActive() -> ely
+            ely != null && elyFriendsActive() -> ely
             UserApiServices.stubbing() -> StubFriendsService
             else -> original
         }
