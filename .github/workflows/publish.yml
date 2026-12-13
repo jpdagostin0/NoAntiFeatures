@@ -1,10 +1,11 @@
 name: Publish
 
-# Builds every mod node and the Paper plugin, then uploads them.
+# Builds once, then publishes to each destination in its own job: a failed upload doesn't stop the
+# others, and "Re-run failed jobs" retries only the destination that failed.
 # The version comes from mod.version in stonecutter.properties.toml; bump it before running.
 #
-# Repository secrets: MODRINTH_TOKEN (PAT with create/read/write versions), HANGAR_TOKEN (create_version)
-# Repository variables or secrets: MODRINTH_PROJECT_ID, HANGAR_PROJECT (Hangar slug, defaults to NoAntiFeatures)
+# Secrets: MODRINTH_TOKEN (PAT with create/read/write versions), HANGAR_TOKEN (create_version)
+# Variables or secrets: MODRINTH_PROJECT_ID, HANGAR_PROJECT (Hangar slug, defaults to NoAntiFeatures)
 
 on:
   workflow_dispatch:
@@ -32,53 +33,28 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish
   cancel-in-progress: false
 
+env:
+  RELEASE_TYPE: ${{ inputs.release_type }}
+  CHANGELOG: ${{ inputs.changelog }}
+
 jobs:
-  publish:
+  build:
+    uses: ./.github/workflows/build.yml
+
+  modrinth:
+    needs: build
+    if: inputs.modrinth
     runs-on: ubuntu-latest
-    env:
-      RELEASE_TYPE: ${{ inputs.release_type }}
-      CHANGELOG: ${{ inputs.changelog }}
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          # 17/21 for the older nodes' toolchains, 25 last so Gradle runs on it
-          java-version: |
-            17
-            21
-            25
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Read version
-        id: version
-        run: echo "version=$(sed -nE 's/^mod\.version = "(.*)"/\1/p' stonecutter.properties.toml)" >> "$GITHUB_OUTPUT"
-
-      - name: Build
-        run: ./gradlew build buildAndCollect
-
-      - name: Collect jars
-        run: |
-          mkdir -p dist
-          cp build/libs/${{ steps.version.outputs.version }}/*.jar dist/
-          cp paper/build/libs/noantifeatures-paper-${{ steps.version.outputs.version }}.jar dist/
-          ls -l dist
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: noantifeatures-${{ steps.version.outputs.version }}
-          path: dist/*.jar
-
+      - uses: ./.github/actions/setup
       - name: Publish to Modrinth
-        if: inputs.modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
@@ -87,8 +63,14 @@ jobs:
           test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID is not set (variable or secret)"; exit 1; }
           ./gradlew publishMods
 
+  hangar:
+    needs: build
+    if: inputs.hangar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
       - name: Publish to Hangar
-        if: inputs.hangar
         env:
           HANGAR_TOKEN: ${{ secrets.HANGAR_TOKEN }}
           HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT || secrets.HANGAR_PROJECT }}
@@ -97,12 +79,21 @@ jobs:
           [ -n "$HANGAR_PROJECT" ] || unset HANGAR_PROJECT
           ./gradlew :paper:publishPluginPublicationToHangar
 
-      - name: GitHub release
-        if: inputs.github_release
-        uses: softprops/action-gh-release@v3
+  github-release:
+    needs: build
+    if: inputs.github_release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
         with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: NoAntiFeatures ${{ steps.version.outputs.version }}
+          name: jars
+          path: dist
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          name: NoAntiFeatures ${{ needs.build.outputs.version }}
           body: ${{ inputs.changelog }}
           prerelease: ${{ inputs.release_type != 'stable' }}
           target_commitish: ${{ github.sha }}

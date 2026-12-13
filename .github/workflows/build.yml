@@ -1,0 +1,44 @@
+name: Build
+
+# Builds every mod node and the Paper plugin. Runs on pushes and pull requests (which also keeps
+# the caches warm for releases) and as the first stage of the Publish workflow.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+    outputs:
+      version:
+        description: mod.version from stonecutter.properties.toml
+        value: ${{ jobs.build.outputs.version }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup
+
+      - name: Read version
+        id: version
+        run: echo "version=$(sed -nE 's/^mod\.version = "(.*)"/\1/p' stonecutter.properties.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: ./gradlew build buildAndCollect
+
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          cp build/libs/${{ steps.version.outputs.version }}/*.jar dist/
+          cp paper/build/libs/noantifeatures-paper-${{ steps.version.outputs.version }}.jar dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jars
+          path: dist/*.jar
+          if-no-files-found: error

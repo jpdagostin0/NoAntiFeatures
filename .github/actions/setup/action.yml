@@ -1,0 +1,28 @@
+name: Set up build
+description: JDKs, Gradle (with its cache) and the per-project Minecraft caches
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        # 17/21 for the older nodes' toolchains, 25 last so Gradle runs on it
+        java-version: |
+          17
+          21
+          25
+
+    # Caches the Gradle user home (dependencies, fabric-loom, NeoForm runtime, build cache).
+    # Only runs on the default branch write it; other branches read.
+    - uses: gradle/actions/setup-gradle@v6
+
+    # Decompiled/remapped Minecraft and NeoForge artifacts live in the project, not the Gradle home
+    - uses: actions/cache@v6
+      with:
+        path: |
+          .gradle/loom-cache
+          versions/*/.gradle/loom-cache
+          versions/*/build/moddev
+        key: minecraft-${{ runner.os }}-${{ hashFiles('settings.gradle.kts', 'stonecutter.properties.toml', 'build.*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: minecraft-${{ runner.os }}-
