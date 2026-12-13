@@ -5,6 +5,7 @@ plugins {
     // Applies fabric-loom-remap (<26.1) or fabric-loom (26.1+) based on the version node
     id("dev.kikugie.loom-back-compat")
     kotlin("jvm")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 // DO NOT set group = ...!
@@ -128,5 +129,24 @@ tasks {
         inputs.property("version", sc.properties["mod.version"])
         from(loomx.modJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
+}
+
+// Modrinth upload, driven by the Publish workflow (MODRINTH_TOKEN, MODRINTH_PROJECT_ID, RELEASE_TYPE, CHANGELOG)
+publishMods {
+    file = loomx.modJar.flatMap { it.archiveFile }
+    version = "${project.version}-fabric"
+    displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]} (Fabric ${sc.current.version})"
+    changelog = providers.environmentVariable("CHANGELOG").orElse("")
+    type = providers.environmentVariable("RELEASE_TYPE").orElse("stable").map(me.modmuss50.mpp.ReleaseType::of)
+    modLoaders.add("fabric")
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN").map { false }.orElse(true)
+
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
+        minecraftVersions.addAll((sc.properties.raw("mod.mc_releases") as dev.kikugie.stonecutter.data.deserialization.SCList).map { it.toString() })
+        requires("fabric-language-kotlin")
+        optional("modmenu", "cloth-config")
     }
 }

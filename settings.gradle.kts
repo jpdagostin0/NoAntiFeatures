@@ -13,6 +13,8 @@ pluginManagement {
         id("net.neoforged.moddev") version "2.0.150"
         id("com.gradleup.shadow") version "9.6.1"
         id("xyz.jpenilla.run-paper") version "3.1.0"
+        id("me.modmuss50.mod-publish-plugin") version "2.2.1"
+        id("io.papermc.hangar-publish-plugin") version "0.1.4"
     }
 }
 

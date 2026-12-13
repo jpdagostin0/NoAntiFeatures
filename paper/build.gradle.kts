@@ -4,6 +4,8 @@ plugins {
     kotlin("jvm")
     id("com.gradleup.shadow")
     id("xyz.jpenilla.run-paper")
+    id("me.modmuss50.mod-publish-plugin")
+    id("io.papermc.hangar-publish-plugin")
 }
 
 // Mod metadata is shared with the mod nodes through the top-level keys of stonecutter.properties.toml
@@ -81,6 +83,57 @@ tasks {
         runDirectory = rootProject.layout.projectDirectory.dir("run/paper")
         javaLauncher = project.javaToolchains.launcherFor {
             languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+}
+
+// Newest Minecraft release any mod node targets; the plugin jar covers 1.19 up to it
+val newestRelease: String = rootProject.file("stonecutter.properties.toml").readLines()
+    .filter { it.trim().startsWith("mod.mc_releases") }
+    .flatMap { Regex("\"([^\"]+)\"").findAll(it).map { match -> match.groupValues[1] }.toList() }
+    .last()
+val releaseType: Provider<String> = providers.environmentVariable("RELEASE_TYPE").orElse("stable")
+val changelogText: Provider<String> = providers.environmentVariable("CHANGELOG").orElse("")
+
+// Modrinth upload, driven by the Publish workflow (MODRINTH_TOKEN, MODRINTH_PROJECT_ID, RELEASE_TYPE, CHANGELOG)
+publishMods {
+    file = tasks.shadowJar.flatMap { it.archiveFile }
+    version = "${project.version}-paper"
+    displayName = "${modProps.getValue("mod.name")} ${project.version} (Paper)"
+    changelog = changelogText
+    type = releaseType.map(me.modmuss50.mpp.ReleaseType::of)
+    modLoaders.addAll("paper", "purpur")
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN").map { false }.orElse(true)
+
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
+        minecraftVersionRange {
+            start = "1.19"
+            end = newestRelease
+        }
+        optional("packetevents")
+    }
+}
+
+// Hangar upload, driven by the Publish workflow (HANGAR_TOKEN, HANGAR_PROJECT, RELEASE_TYPE, CHANGELOG)
+hangarPublish {
+    publications.register("plugin") {
+        version = project.version as String
+        id = providers.environmentVariable("HANGAR_PROJECT").orElse(modProps.getValue("mod.name"))
+        channel = releaseType.map { if (it.equals("stable", ignoreCase = true)) "Release" else "Snapshot" }
+        changelog = changelogText
+        apiKey = providers.environmentVariable("HANGAR_TOKEN")
+        platforms {
+            paper {
+                jar = tasks.shadowJar.flatMap { it.archiveFile }
+                platformVersions = listOf("1.19-$newestRelease")
+                dependencies {
+                    url("PacketEvents", "https://modrinth.com/plugin/packetevents") {
+                        required = false
+                    }
+                }
+            }
         }
     }
 }

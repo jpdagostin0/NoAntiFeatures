@@ -63,3 +63,18 @@ Jars: `versions/<node>/build/libs/`, `paper/build/libs/`. `buildAndCollect` copi
 1. Add `match("<mc>", "fabric", "neoforge")` in `settings.gradle.kts`.
 2. Add `["<mc>"]`, `[fabric."<mc>"]` and `[neoforge."<mc>"]` sections in `stonecutter.properties.toml`.
 3. Build the node and fix what fails with `//? if` conditions.
+
+## Publishing
+
+Bump `mod.version` in `stonecutter.properties.toml`, push, then run the **Publish** workflow
+(Actions tab, `workflow_dispatch`). It builds every node plus the Paper plugin and uploads:
+
+- Modrinth: every mod jar and the Paper plugin (`./gradlew publishMods`)
+- Hangar: the Paper plugin (`./gradlew :paper:publishPluginPublicationToHangar`)
+- GitHub: tag `v<version>` and a release with all jars
+
+Repository secrets: `MODRINTH_TOKEN` (PAT with create/read/write versions), `HANGAR_TOKEN` (API key
+with create_version). Repository variables: `MODRINTH_PROJECT_ID`, and `HANGAR_PROJECT` if the Hangar
+slug isn't `NoAntiFeatures`. Hangar non-stable releases go to the `Snapshot` channel.
+
+Without `MODRINTH_TOKEN`, `publishMods` is a dry run (set any `MODRINTH_PROJECT_ID` to try it locally).

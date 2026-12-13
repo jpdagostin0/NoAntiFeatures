@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("net.neoforged.moddev")
     kotlin("jvm")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
@@ -124,5 +125,24 @@ tasks {
         inputs.property("version", sc.properties["mod.version"])
         from(jar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
+}
+
+// Modrinth upload, driven by the Publish workflow (MODRINTH_TOKEN, MODRINTH_PROJECT_ID, RELEASE_TYPE, CHANGELOG)
+publishMods {
+    file = tasks.jar.flatMap { it.archiveFile }
+    version = "${project.version}-neoforge"
+    displayName = "${sc.properties["mod.name"]} ${sc.properties["mod.version"]} (NeoForge ${sc.current.version})"
+    changelog = providers.environmentVariable("CHANGELOG").orElse("")
+    type = providers.environmentVariable("RELEASE_TYPE").orElse("stable").map(me.modmuss50.mpp.ReleaseType::of)
+    modLoaders.add("neoforge")
+    dryRun = providers.environmentVariable("MODRINTH_TOKEN").map { false }.orElse(true)
+
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
+        minecraftVersions.addAll((sc.properties.raw("mod.mc_releases") as dev.kikugie.stonecutter.data.deserialization.SCList).map { it.toString() })
+        requires("kotlin-for-forge")
+        optional("cloth-config")
     }
 }

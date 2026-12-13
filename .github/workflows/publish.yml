@@ -1,0 +1,109 @@
+name: Publish
+
+# Builds every mod node and the Paper plugin, then uploads them.
+# The version comes from mod.version in stonecutter.properties.toml; bump it before running.
+#
+# Repository secrets: MODRINTH_TOKEN (PAT with create/read/write versions), HANGAR_TOKEN (create_version)
+# Repository variables: MODRINTH_PROJECT_ID, HANGAR_PROJECT (Hangar slug, defaults to NoAntiFeatures)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: Release type
+        type: choice
+        options: [stable, beta, alpha]
+        default: stable
+      changelog:
+        description: Changelog (markdown)
+        type: string
+        default: ""
+      modrinth:
+        description: Publish mods and plugin to Modrinth
+        type: boolean
+        default: true
+      hangar:
+        description: Publish plugin to Hangar
+        type: boolean
+        default: true
+      github_release:
+        description: Tag the commit and create a GitHub release with the jars
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TYPE: ${{ inputs.release_type }}
+      CHANGELOG: ${{ inputs.changelog }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # 17/21 for the older nodes' toolchains, 25 last so Gradle runs on it
+          java-version: |
+            17
+            21
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Read version
+        id: version
+        run: echo "version=$(sed -nE 's/^mod\.version = "(.*)"/\1/p' stonecutter.properties.toml)" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: ./gradlew build buildAndCollect
+
+      - name: Collect jars
+        run: |
+          mkdir -p dist
+          cp build/libs/${{ steps.version.outputs.version }}/*.jar dist/
+          cp paper/build/libs/noantifeatures-paper-${{ steps.version.outputs.version }}.jar dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: noantifeatures-${{ steps.version.outputs.version }}
+          path: dist/*.jar
+
+      - name: Publish to Modrinth
+        if: inputs.modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          test -n "$MODRINTH_TOKEN" || { echo "::error::MODRINTH_TOKEN secret is not set"; exit 1; }
+          test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID variable is not set"; exit 1; }
+          ./gradlew publishMods
+
+      - name: Publish to Hangar
+        if: inputs.hangar
+        env:
+          HANGAR_TOKEN: ${{ secrets.HANGAR_TOKEN }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+        run: |
+          test -n "$HANGAR_TOKEN" || { echo "::error::HANGAR_TOKEN secret is not set"; exit 1; }
+          [ -n "$HANGAR_PROJECT" ] || unset HANGAR_PROJECT
+          ./gradlew :paper:publishPluginPublicationToHangar
+
+      - name: GitHub release
+        if: inputs.github_release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: NoAntiFeatures ${{ steps.version.outputs.version }}
+          body: ${{ inputs.changelog }}
+          prerelease: ${{ inputs.release_type != 'stable' }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*.jar
