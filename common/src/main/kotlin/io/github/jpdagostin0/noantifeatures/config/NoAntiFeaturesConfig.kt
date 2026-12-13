@@ -23,6 +23,23 @@ class NoAntiFeaturesConfig {
     var features: MutableMap<String, Toggle> = linkedMapOf()
 
     var elyby: ElyByConfig = ElyByConfig()
+
+    /** Clients: servers joined by entering their address as a Realms invite code. */
+    var realms: RealmsConfig = RealmsConfig()
+}
+
+@ConfigSerializable
+class RealmsConfig {
+    var joined: MutableList<JoinedServerConfig> = mutableListOf()
+}
+
+@ConfigSerializable
+class JoinedServerConfig {
+    /** What was typed as the invite code: `host[:port]`, SRV records resolved like Multiplayer. */
+    var address: String = ""
+
+    /** Last name the server reported, shown while it is offline. */
+    var name: String = ""
 }
 
 @ConfigSerializable
@@ -51,4 +68,7 @@ class AdvertiseConfig {
 
     /** Shown under the name in the Realms list. */
     var motd: String = ""
+
+    /** Owner shown in the Realms list (server_realm_info); empty: the linked Ely.by nickname, if any. */
+    var owner: String = ""
 }

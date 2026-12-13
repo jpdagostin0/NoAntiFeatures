@@ -8,6 +8,7 @@ import io.github.jpdagostin0.noantifeatures.elyby.ElySite
 import io.github.jpdagostin0.noantifeatures.elyby.FilePart
 import io.github.jpdagostin0.noantifeatures.elyby.SiteBody
 import io.github.jpdagostin0.noantifeatures.features.Features
+import io.github.jpdagostin0.noantifeatures.realms.RealmStatus
 import org.slf4j.LoggerFactory
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
@@ -73,6 +74,7 @@ object AdvertPublisher {
     private fun reconcile() {
         val config = ConfigManager.config.elyby.advertise
         val state = loadState()
+        state?.owner?.let { RealmStatus.knownOwner = it }
         val wanted = Features.ELYBY_ADVERTISE.isActive() && config.address.isNotBlank()
         if (!wanted) {
             if (state != null) remove(state)
@@ -80,6 +82,7 @@ object AdvertPublisher {
         }
         if (!ElyAccount.isLinked) return problem("Ely.by advertising is on but no Ely.by account is linked")
         val site = ElyAccount.site() ?: return problem("Ely.by advertising: could not log in to ely.by")
+        RealmStatus.knownOwner = site.nickname
 
         val advert = Advert(
             address = config.address.trim(),

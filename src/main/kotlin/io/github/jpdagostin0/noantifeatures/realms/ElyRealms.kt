@@ -3,13 +3,15 @@ package io.github.jpdagostin0.noantifeatures.realms
 import com.mojang.realmsclient.dto.RealmsServer
 import com.mojang.realmsclient.exception.RealmsServiceException
 import io.github.jpdagostin0.noantifeatures.NoAntiFeatures
-import io.github.jpdagostin0.noantifeatures.advert.Advert
 import io.github.jpdagostin0.noantifeatures.advert.AdvertDiscovery
 import io.github.jpdagostin0.noantifeatures.advert.RealmsJson
 import io.github.jpdagostin0.noantifeatures.features.Features
 import io.github.jpdagostin0.noantifeatures.userapi.AuthServer
+import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.multiplayer.resolver.ServerAddress
+import net.minecraft.client.multiplayer.resolver.ServerNameResolver
 import java.util.concurrent.ConcurrentHashMap
 //? if >=1.21 {
 import com.mojang.realmsclient.client.RealmsError
@@ -19,15 +21,17 @@ import com.mojang.realmsclient.client.RealmsError
 *///?}
 
 /**
- * elyby_realms on the client: the Realms screens list servers advertised by Ely.by friends.
+ * elyby_realms on the client: the Realms screens list servers advertised by Ely.by friends and
+ * servers joined by typing their address into "Enter Invite Code".
  * Mixins on RealmsClient route every Realms API request through [answer]/[afterResponse]:
  * with a third-party (Ely.by) session nothing reaches Mojang's Realms service and the screens get
- * local answers ("compatible", no invites, the advertised servers); with a Mojang session the real
- * service is used and the advertised servers are appended to its list.
+ * local answers; with a Mojang session the real service is used and the local servers are appended
+ * (invite codes that are addresses are still handled here, real codes go to Mojang).
  */
 object ElyRealms {
-    /** How long the Realms list request (a background thread) waits for discovery. */
+    /** How long the Realms list request (a background thread) waits for discovery and pings. */
     private const val LIST_WAIT_MS = 8_000L
+    private const val PING_WAIT_MS = 4_000L
 
     /** Advertised servers the player chose to "leave" this session. */
     private val hidden = ConcurrentHashMap.newKeySet<Long>()
@@ -35,6 +39,17 @@ object ElyRealms {
     private val active get() = Features.ELYBY_REALMS.isActive()
 
     private val clientVersion get() = Features.environment.minecraft.raw
+
+    private val protocol get() = SharedConstants.getProtocolVersion()
+
+    /** Vanilla's Multiplayer resolution (SRV records, default port). */
+    private val resolver = JoinedServers.Resolver { code ->
+        if (!ServerAddress.isValidAddress(code)) return@Resolver null
+        val address = ServerAddress.parseString(code)
+        ServerNameResolver.DEFAULT.resolveAddress(address).map {
+            JoinedServers.Target(it.asInetSocketAddress(), address.host, address.port)
+        }.orElse(null)
+    }
 
     /** True when the real Realms service must not be contacted. */
     @JvmStatic
@@ -50,54 +65,78 @@ object ElyRealms {
     @JvmStatic
     fun answer(url: String): String? {
         if (!active) return null
+        RealmsJson.redeemedCode(url)?.takeIf(JoinedServers::isAddress)?.let { return redeem(it) }
         val path = RealmsJson.pathOf(url)
         val id = RealmsJson.idInPath(path)
-        val advertised = id != null && RealmsJson.isAdvertId(id)
-        if (!advertised && !takeover()) return null
-        if (advertised && path.startsWith("invites/")) hidden += id!!
-        return RealmsJson.answer(path, adverts(path), clientVersion) ?: throw unsupported(path)
+        val local = id != null && RealmsJson.isLocalId(id)
+        if (!local && !takeover()) return null
+        if (local && path.startsWith("invites/")) leave(id!!)
+        return RealmsJson.answer(path, entries(path), clientVersion) ?: throw unsupported(path)
     }
 
-    /** Appends advertised servers to the real server list (Mojang sessions). */
+    /** Appends local servers to the real server list (Mojang sessions). */
     @JvmStatic
     fun afterResponse(url: String, body: String?): String? {
         if (body == null || !active || takeover()) return body
         val path = RealmsJson.pathOf(url)
         if (path != "worlds") return body
-        return RealmsJson.mergeServerList(body, adverts(path), clientVersion)
+        return RealmsJson.mergeServerList(body, entries(path), clientVersion)
     }
 
-    /** "Play" on an advertised server joins it like a multiplayer server. True when handled. */
+    /** "Play" on a local server joins it like a multiplayer server. True when handled. */
     @JvmStatic
     fun play(server: RealmsServer?, parent: Screen): Boolean {
-        if (server == null || !active || !RealmsJson.isAdvertId(server.id)) return false
-        val advert = AdvertDiscovery.current().firstOrNull { RealmsJson.idFor(it) == server.id } ?: return false
-        NoAntiFeatures.LOGGER.info("Joining {}'s advertised server {}", advert.owner, advert.hostAndPort)
-        AdvertConnect.connect(parent, advert)
+        if (server == null || !active || !RealmsJson.isLocalId(server.id)) return false
+        val entry = known().firstOrNull { RealmsJson.idFor(it) == server.id } ?: return false
+        NoAntiFeatures.LOGGER.info("Joining Realm {} at {}", entry.name, entry.address)
+        AdvertConnect.connect(parent, entry.name, entry.address)
         return true
     }
 
-    private fun adverts(path: String): List<Advert> {
-        // Realms requests can start while Minecraft is still being constructed (26.4 feature flags)
-        val minecraft: Minecraft = (Minecraft.getInstance() as Minecraft?) ?: return AdvertDiscovery.current()
-        val nickname: String = (minecraft.user as net.minecraft.client.User?)?.name ?: return AdvertDiscovery.current()
-        val list = path == "worlds" || path == "worlds/listUserWorldsOfType/any"
-        // Realms requests normally run on worker threads; never wait on the render thread
-        val adverts = if (list && !minecraft.isSameThread) {
-            AdvertDiscovery.await(nickname, LIST_WAIT_MS)
-        } else {
-            AdvertDiscovery.refresh(nickname)
-            AdvertDiscovery.current()
+    /** "Join Realm" with a server address as the code: ping it, then list it from now on. */
+    private fun redeem(code: String): String {
+        try {
+            JoinedServers.join(code, resolver, protocol)
+            return ""
+        } catch (e: Exception) {
+            NoAntiFeatures.LOGGER.warn("Couldn't add {} as a Realm: {}", code, e.message)
+            throw failure(404, "No Minecraft server answered at $code")
         }
-        return adverts.filter { RealmsJson.idFor(it) !in hidden }
+    }
+
+    private fun leave(id: Long) {
+        JoinedServers.current().firstOrNull { RealmsJson.idFor(it) == id }?.let { JoinedServers.leave(it.key); return }
+        hidden += id
+    }
+
+    private fun known(): List<RealmEntry> =
+        (AdvertDiscovery.current().map { it.toEntry(clientVersion) } + JoinedServers.current())
+            .filter { RealmsJson.idFor(it) !in hidden }
+
+    private fun entries(path: String): List<RealmEntry> {
+        // Realms requests can start while Minecraft is still being constructed (26.4 feature flags)
+        val minecraft: Minecraft = (Minecraft.getInstance() as Minecraft?) ?: return known()
+        val nickname: String = (minecraft.user as net.minecraft.client.User?)?.name ?: return known()
+        val list = path == "worlds" || path == "worlds/listUserWorldsOfType/any"
+        AdvertDiscovery.refresh(nickname)
+        // Realms requests normally run on worker threads; never wait on the render thread
+        if (!list || minecraft.isSameThread) return known()
+        // Discovery runs on its own thread meanwhile
+        val joined = JoinedServers.refresh(resolver, protocol, PING_WAIT_MS)
+        val adverts = AdvertDiscovery.await(nickname, LIST_WAIT_MS).map { it.toEntry(clientVersion) }
+        return (adverts + joined).filter { RealmsJson.idFor(it) !in hidden }
     }
 
     private fun unsupported(path: String): RealmsServiceException {
         NoAntiFeatures.LOGGER.debug("Ely.by Realms: refusing unsupported request {}", path)
+        return failure(501, "Not available for Ely.by Realms")
+    }
+
+    private fun failure(status: Int, message: String): RealmsServiceException {
         //? if >=1.21 {
-        return RealmsServiceException(RealmsError.CustomError.noPayload(501))
+        return RealmsServiceException(RealmsError.CustomError.noPayload(status))
         //?} else {
-        /*return RealmsServiceException(501, "Not available for Ely.by Realms")
+        /*return RealmsServiceException(status, message)
         *///?}
     }
 }

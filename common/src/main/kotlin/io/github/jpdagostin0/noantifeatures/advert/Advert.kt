@@ -1,5 +1,7 @@
 package io.github.jpdagostin0.noantifeatures.advert
 
+import io.github.jpdagostin0.noantifeatures.realms.RealmEntry
+
 /**
  * A server advertised through an Ely.by skin: what a friend's client needs to list and join it.
  * [owner] is the Ely.by nickname that uploaded it; [published] is epoch seconds (newest wins).
@@ -19,6 +21,16 @@ data class Advert(
 
     /** Same server regardless of when it was published. */
     val key: String get() = "${owner.lowercase()}|${address.lowercase()}|$port"
+
+    fun toEntry(clientVersion: String) = RealmEntry(
+        key = "advert|$key",
+        address = hostAndPort,
+        name = name,
+        motd = motd.ifBlank { hostAndPort },
+        owner = owner,
+        version = version,
+        compatible = version == clientVersion,
+    )
 
     /** Everything except [published]: a publisher re-uploads only when this changes. */
     val fingerprint: String get() = listOf(address, port, name, motd, version, owner).joinToString("\u0000")

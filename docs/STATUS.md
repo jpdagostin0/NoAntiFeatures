@@ -201,6 +201,27 @@ unused top-left 8x8. ely.by stores uploads byte for byte (`/storage/skins/<md5>.
   RealmsMainScreenMixin: Play on an advert joins through ConnectScreen. Discovery: ElyFriends.of(own
   name) + own name -> public `GET /api/legacy/skins?uploader=<nick>&sort=time` -> decode (cache by
   md5, `config/noantifeatures-realms-cache.txt`), refreshed at most every 5 min on a daemon thread.
+- Invite code = server address (client 26.x: the Realms header's "Enter Invite Code"; vanilla has no
+  code screen before 26.x): `RealmsClient.redeemInviteCode` (`.../invite/codes/use/<code>`) goes through
+  the same execute hook; codes that look like addresses (`JoinedServers.isAddress`: dot, colon,
+  `localhost` or `[v6]`) are handled locally on Ely.by and Mojang sessions, real codes still go to
+  Mojang. The address is resolved with vanilla's `ServerNameResolver` (SRV) and status-pinged
+  (`realms/StatusPing`, raw JSON; MCPing was rejected because it drops unknown status fields); success
+  stores it in `realms.joined` (address + last name) and the Realms list pings every joined server on
+  each refresh (4 s budget, parallel): name/motd/owner from the server's `noantifeatures.realm` block,
+  else name = the address and motd = the server MOTD; online players (status sample) fill
+  `activities/liveplayerlist` (player heads); unreachable = CLOSED under the last known name; protocol
+  mismatch = UNVERIFIABLE with the server version after the motd. Play joins via ConnectScreen; Leave
+  removes it from the config. Failure: vanilla's "The code you entered is invalid."
+- server_realm_info (servers, all nodes + Paper with PacketEvents): status response gains
+  `"noantifeatures":{"version":1,"realm":{name,motd,owner}}` from `elyby.advertise.{name,motd,owner}`
+  (owner falls back to the Ely.by nickname the advert publisher resolved). Mod servers: same codec
+  wrapper / 1.19.2 Gson serializer as server_advertise_no_reports; Paper: same PacketEvents status edit.
+- Verified: unit tests (address detection, redeem URL, status parsing with/without the block, live
+  player list); `LivePingTest` (`NAF_PING=host:port`) ran JoinedServers.join/refresh/leave against a
+  1.19.2-fabric server (name/motd/owner from the block, COMPATIBLE, a bot's UUID in `online`);
+  status JSON checked on 26.4-fabric and Paper 26.4. Untested in a client: the code screen, the list,
+  player heads, Play and Leave.
 - Gaps: the site's skin edit form (name/tags of the uploaded skin) is unknown without an account, so
   adverts keep the default name; upload/delete untested against a real account. The title screen's Realms
   button needs allowsMultiplayer/REALMS_ALLOWED (ignore_chat_restrictions provides it). Client behaviour

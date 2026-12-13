@@ -16,6 +16,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCh
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage
 import com.github.retrooper.packetevents.wrapper.status.server.WrapperStatusServerResponse
 import io.github.jpdagostin0.noantifeatures.features.Features
+import io.github.jpdagostin0.noantifeatures.realms.RealmStatus
 import net.kyori.adventure.text.Component
 
 /**
@@ -40,7 +41,8 @@ class ChatPacketListener(private val enforcing: () -> Boolean) : PacketListener 
         when (event.packetType) {
             PacketType.Play.Server.CHAT_MESSAGE -> if (Features.SERVER_STRIP_SIGNATURES.isActive()) sendAsSystem(event)
             PacketType.Play.Server.PLAYER_CHAT_HEADER -> if (Features.SERVER_STRIP_SIGNATURES.isActive()) event.isCancelled = true
-            PacketType.Status.Server.RESPONSE -> if (Features.SERVER_ADVERTISE_NO_REPORTS.isActive()) advertise(event)
+            PacketType.Status.Server.RESPONSE ->
+                if (Features.SERVER_ADVERTISE_NO_REPORTS.isActive() || Features.SERVER_REALM_INFO.isActive()) advertise(event)
             else -> {}
         }
     }
@@ -85,8 +87,11 @@ class ChatPacketListener(private val enforcing: () -> Boolean) : PacketListener 
     private fun advertise(event: PacketSendEvent) {
         val response = WrapperStatusServerResponse(event)
         val status = response.component
-        status.addProperty("preventsChatReports", true)
-        status.addProperty("enforcesSecureChat", false)
+        if (Features.SERVER_ADVERTISE_NO_REPORTS.isActive()) {
+            status.addProperty("preventsChatReports", true)
+            status.addProperty("enforcesSecureChat", false)
+        }
+        if (Features.SERVER_REALM_INFO.isActive()) status.add(RealmStatus.KEY, RealmStatus.block())
         response.component = status
         event.markForReEncode(true)
     }
