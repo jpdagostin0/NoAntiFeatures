@@ -24,6 +24,8 @@ dependencies {
         exclude(group = "net.java.dev.jna")
         exclude(group = "org.slf4j")
     }
+    // realms: Reed-Solomon error correction for the advertising skin
+    implementation("com.google.zxing:core:3.5.4")
 
     testImplementation(kotlin("stdlib"))
     testImplementation(kotlin("test"))
@@ -53,6 +55,7 @@ tasks.shadowJar {
     relocate("io.leangen.geantyref", "$libs.geantyref")
     relocate("net.kyori.option", "$libs.kyori.option")
     relocate("com.microsoft.credentialstorage", "$libs.credentialstorage")
+    relocate("com.google.zxing", "$libs.zxing")
     exclude("META-INF/maven/**", "META-INF/*.kotlin_module", "META-INF/versions/*/module-info.class", "module-info.class")
     duplicatesStrategy = DuplicatesStrategy.INCLUDE // required for mergeServiceFiles
     mergeServiceFiles()

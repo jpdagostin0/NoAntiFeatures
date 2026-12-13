@@ -1,5 +1,7 @@
 package io.github.jpdagostin0.noantifeatures
 
+import io.github.jpdagostin0.noantifeatures.advert.AdvertDiscovery
+import io.github.jpdagostin0.noantifeatures.advert.AdvertPublisher
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
 import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
 import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
@@ -34,5 +36,12 @@ object NoAntiFeatures {
         if (client) FriendsServices.elyby = ElyFriendsService
         //?}
         LOGGER.info("Loaded config from {} ({})", path, environment)
+
+        // realms: advertising skin publisher (servers), discovery cache (clients)
+        if (client) {
+            AdvertDiscovery.cacheFile = configDir.resolve("$MOD_ID-realms-cache.txt")
+        } else {
+            AdvertPublisher.start(configDir.resolve("$MOD_ID-advert.json"), minecraftVersion)
+        }
     }
 }
