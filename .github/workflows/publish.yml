@@ -84,7 +84,7 @@ jobs:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
         run: |
           test -n "$MODRINTH_TOKEN" || { echo "::error::MODRINTH_TOKEN secret is not set"; exit 1; }
-          test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID variable is not set"; exit 1; }
+          test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID is not set (variable or secret)"; exit 1; }
           ./gradlew publishMods
 
       - name: Publish to Hangar
