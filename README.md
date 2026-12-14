@@ -1,5 +1,14 @@
 # NoAntiFeatures
 
+[![Modrinth version](https://img.shields.io/modrinth/v/noantifeatures?logo=modrinth&label=Modrinth)](https://modrinth.com/mod/NoAntiFeatures)
+[![Modrinth downloads](https://img.shields.io/modrinth/dt/noantifeatures?logo=modrinth&label=downloads)](https://modrinth.com/mod/NoAntiFeatures)
+[![Hangar downloads](https://img.shields.io/hangar/dt/NoAntiFeatures?label=Hangar%20downloads)](https://hangar.papermc.io/jpdagostin0/NoAntiFeatures)
+[![GitHub release](https://img.shields.io/github/v/release/jpdagostin0/NoAntiFeatures?label=release)](https://github.com/jpdagostin0/NoAntiFeatures/releases/latest)
+
+Download: [Modrinth](https://modrinth.com/mod/NoAntiFeatures) (Fabric, NeoForge, Paper) ·
+[Hangar](https://hangar.papermc.io/jpdagostin0/NoAntiFeatures) (Paper) ·
+[GitHub releases](https://github.com/jpdagostin0/NoAntiFeatures/releases)
+
 Removes Minecraft's anti-features: telemetry, chat signing and reporting, account restrictions,
 and the parts of the game that only work with a Mojang account. Ships as a mod for Fabric and
 NeoForge (client and server) and as a Paper plugin.
