@@ -36,8 +36,9 @@ Flags are checked when they act, so most changes apply without a restart.
 | `hide_trust_indicators` | Hides the "Not Secure" / "Modified" markers next to chat messages. |
 | `hide_secure_chat_toast` | Hides the "Chat messages can't be verified" toast. |
 | `hide_report_button` | Removes the player report buttons (Social Interactions, pause menu, player options). |
-| `ignore_chat_restrictions` | Ignores account flags that disable chat, multiplayer or Realms. |
-| `bypass_global_ban` | Keeps the multiplayer menus usable on a globally banned account (servers can still refuse you). |
+| `ignore_chat_restrictions` | Ignores account flags that disable chat. |
+| `ignore_multiplayer_restrictions` | Ignores account flags that disable multiplayer or Realms. GitHub edition only. |
+| `bypass_global_ban` | Keeps the multiplayer menus usable on a globally banned account (servers can still refuse you). GitHub edition only. |
 | `disable_profanity_filter` | Ignores the account's profanity filter setting. |
 | `lan_strip_signatures` | Relays chat unsigned when your world is opened to LAN. |
 
@@ -63,10 +64,36 @@ the OS keyring when one is available, never the password.
 |------|--------------|
 | `elyby_stub_services` | Answers Mojang-only services (attributes, certificates, blocklist, reports, telemetry) locally instead of failing. |
 | `elyby_friends` | Fills the Friends List (26.3+) with your Ely.by friends: list, add, accept, remove, online status. |
-| `elyby_realms` | Makes the Realms menu work: lists servers your Ely.by friends advertise, and the invite code box (26.x) accepts a server address. Servers joined this way stay in the list with their live status and players. |
+| `elyby_realms` | Makes the Realms menu work: lists servers your Ely.by friends advertise (on an Ely.by account, or with one linked), and the invite code box (26.x) accepts a server address. Servers joined this way stay in the list with their live status and players. |
 | `elyby_advertise` | (Servers) Publishes the server's address as an advertising skin on the owner's Ely.by profile, so friends see it in their Realms menu. On Paper, link the account from the console with `/noantifeatures elyby link`. |
 
 Joining a server through the Realms invite code box also works on Mojang accounts.
+
+### Network access
+
+Besides what Minecraft itself does, the mod only contacts [Ely.by](https://ely.by), and only for
+the Ely.by features:
+
+- `elyby_realms` (clients playing on an Ely.by account, or with an Ely.by account linked): opening
+  the Realms menu looks up your friends on `ely.by` and downloads their skins to find advertised
+  servers.
+- `elyby_friends` and the Ely.by account screen (clients): `account.ely.by` for login and token
+  refresh, and `ely.by` for your friends list and friend requests.
+- `elyby_advertise` (servers with a linked Ely.by account): uploads the advertising skin to the
+  owner's `ely.by` profile.
+
+On a Mojang account with no Ely.by account linked, the mod contacts nothing.
+
+## Editions
+
+| Edition | Where | Differences |
+|---------|-------|-------------|
+| Full | [GitHub releases](https://github.com/jpdagostin0/NoAntiFeatures/releases) | Everything above. |
+| Modrinth | [Modrinth](https://modrinth.com/mod/NoAntiFeatures) | No `ignore_multiplayer_restrictions` or `bypass_global_ban`. |
+| Hangar | [Hangar](https://hangar.papermc.io/jpdagostin0/NoAntiFeatures) | Paper plugin without Ely.by support. |
+
+Store editions link to the full version from the config screen and the server log. Build one with
+`./gradlew build -Pnaf.edition=modrinth` (or `hangar`); the default is `full`.
 
 ## Targets
 
@@ -158,5 +185,8 @@ Bump `mod.version` in `stonecutter.properties.toml`, push, then run the **Publis
 Repository secrets: `MODRINTH_TOKEN` (PAT with create/read/write versions), `HANGAR_TOKEN` (API key
 with create_version). Repository variables: `MODRINTH_PROJECT_ID`, and `HANGAR_PROJECT` if the Hangar
 slug isn't `NoAntiFeatures`. Hangar non-stable releases go to the `Snapshot` channel.
+
+Store page descriptions live in `public/modrinth.md` and `public/hangar.md`; paste them into the
+project pages.
 
 Without `MODRINTH_TOKEN`, `publishMods` is a dry run (set any `MODRINTH_PROJECT_ID` to try it locally).

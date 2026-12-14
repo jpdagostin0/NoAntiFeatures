@@ -15,6 +15,7 @@ class Feature(
 ) {
     fun isAvailable(env: Environment): Boolean =
         env.platform in platforms &&
+            (category != Category.ELYBY || Edition.CURRENT.hasElyBy) &&
             (since == null || env.minecraft >= since) &&
             (until == null || env.minecraft < until)
 

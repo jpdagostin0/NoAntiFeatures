@@ -1,11 +1,14 @@
 package io.github.jpdagostin0.noantifeatures.client
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
+import io.github.jpdagostin0.noantifeatures.features.Edition
 import io.github.jpdagostin0.noantifeatures.features.Features
 import io.github.jpdagostin0.noantifeatures.features.Profile
 import io.github.jpdagostin0.noantifeatures.features.Toggle
 import me.shedaniel.clothconfig2.api.ConfigBuilder
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 
 /** Cloth Config screen; only touch this class after checking Cloth Config is loaded. */
@@ -20,7 +23,9 @@ object ConfigScreen {
             .setAfterInitConsumer(ElyAccountScreen::addOpenButton)
         val entries = builder.entryBuilder()
 
-        builder.getOrCreateCategory(Component.translatable("config.noantifeatures.category.general"))
+        val general = builder.getOrCreateCategory(Component.translatable("config.noantifeatures.category.general"))
+        if (!Edition.CURRENT.isFull) general.addEntry(entries.startTextDescription(fullVersionNotice()).build())
+        general
             .addEntry(
                 entries.startBooleanToggle(Component.translatable("config.noantifeatures.enabled"), config.enabled)
                     .setDefaultValue(true)
@@ -68,5 +73,20 @@ object ConfigScreen {
         }
 
         return builder.build()
+    }
+
+    /** Store editions point to the full (GitHub) version; the link opens with the usual confirmation. */
+    private fun fullVersionNotice(): Component {
+        val url = Edition.FULL_VERSION_URL
+        val link = Component.literal(url).withStyle { style ->
+            //? if >=1.21.5 {
+            style.withClickEvent(ClickEvent.OpenUrl(java.net.URI.create(url)))
+            //?} else {
+            /*style.withClickEvent(ClickEvent(ClickEvent.Action.OPEN_URL, url))
+            *///?}
+                .withColor(ChatFormatting.AQUA)
+                .withUnderlined(true)
+        }
+        return Component.translatable("config.noantifeatures.edition", link)
     }
 }

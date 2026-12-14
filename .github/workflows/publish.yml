@@ -61,7 +61,7 @@ jobs:
         run: |
           test -n "$MODRINTH_TOKEN" || { echo "::error::MODRINTH_TOKEN secret is not set"; exit 1; }
           test -n "$MODRINTH_PROJECT_ID" || { echo "::error::MODRINTH_PROJECT_ID is not set (variable or secret)"; exit 1; }
-          ./gradlew publishMods
+          ./gradlew publishMods -Pnaf.edition=modrinth
 
   hangar:
     needs: build
@@ -77,7 +77,7 @@ jobs:
         run: |
           test -n "$HANGAR_TOKEN" || { echo "::error::HANGAR_TOKEN secret is not set"; exit 1; }
           [ -n "$HANGAR_PROJECT" ] || unset HANGAR_PROJECT
-          ./gradlew :paper:publishPluginPublicationToHangar
+          ./gradlew :paper:publishPluginPublicationToHangar -Pnaf.edition=hangar
 
   github-release:
     needs: build

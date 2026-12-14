@@ -45,18 +45,18 @@ object UserApiServices {
     private var lastFiltered: Filtered? = null
 
     /**
-     * Applies ignore_chat_restrictions, bypass_global_ban and disable_profanity_filter (and, on
-     * 26.3+, the Ely.by friends flags) to the account properties Minecraft reads.
+     * Applies ignore_chat_restrictions and disable_profanity_filter (and, on 26.3+, the Ely.by
+     * friends flags) to the account properties Minecraft reads, plus [EditionRestrictions].
      */
     @JvmStatic
     fun filter(properties: UserProperties): UserProperties {
         var mask = 0
         if (Features.IGNORE_CHAT_RESTRICTIONS.isActive()) mask = mask or UNRESTRICT
-        if (Features.BYPASS_GLOBAL_BAN.isActive()) mask = mask or UNBAN
         if (Features.DISABLE_PROFANITY_FILTER.isActive()) mask = mask or NO_PROFANITY
         //? if >=26.3 {
         if (FriendsServices.elyFriendsActive()) mask = mask or ELY_FRIENDS
         //?}
+        mask = mask or (EditionRestrictions.mask() shl EDITION_SHIFT)
         if (mask == 0) return properties
 
         lastFiltered?.let { if (it.input === properties && it.mask == mask) return it.output }
@@ -64,8 +64,6 @@ object UserApiServices {
         val flags = EnumSet.noneOf(UserFlag::class.java).apply { addAll(properties.flags()) }
         if (mask and UNRESTRICT != 0) {
             flags += UserFlag.CHAT_ALLOWED
-            flags += UserFlag.SERVERS_ALLOWED
-            flags += UserFlag.REALMS_ALLOWED
             //? if >=26.3 {
             flags -= UserFlag.CHAT_FRIENDS_ONLY
             //?}
@@ -77,7 +75,9 @@ object UserApiServices {
             flags += UserFlag.ACCEPT_FRIEND_INVITES
         }
         //?}
-        val bannedScopes = if (mask and UNBAN != 0) emptyMap() else properties.bannedScopes()
+        val edition = mask shr EDITION_SHIFT
+        EditionRestrictions.apply(edition, flags)
+        val bannedScopes = EditionRestrictions.bannedScopes(edition, properties)
 
         val output = UserProperties(Collections.unmodifiableSet(flags), bannedScopes)
         lastFiltered = Filtered(properties, mask, output)
@@ -85,7 +85,7 @@ object UserApiServices {
     }
 
     private const val UNRESTRICT = 1
-    private const val UNBAN = 2
+    private const val EDITION_SHIFT = 8
     private const val NO_PROFANITY = 4
     private const val ELY_FRIENDS = 8
 }

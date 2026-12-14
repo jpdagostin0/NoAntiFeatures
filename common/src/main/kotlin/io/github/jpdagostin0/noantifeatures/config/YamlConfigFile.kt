@@ -1,5 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.config
 
+import io.github.jpdagostin0.noantifeatures.features.Edition
 import io.github.jpdagostin0.noantifeatures.features.Toggle
 import org.spongepowered.configurate.CommentedConfigurationNode
 import org.spongepowered.configurate.yaml.NodeStyle
@@ -30,6 +31,12 @@ class YamlConfigFile<T : Any>(val path: Path, private val type: Class<T>) {
     private fun save(value: T, node: CommentedConfigurationNode) {
         path.parent?.let(Files::createDirectories)
         node.set(type, value)
+        if (!Edition.CURRENT.hasElyBy) {
+            // Editions without Ely.by support don't write its settings
+            node.removeChild("elyby")
+            val features = node.node("features")
+            features.childrenMap().keys.filter { it.toString().startsWith("elyby_") }.forEach(features::removeChild)
+        }
         loader.save(node)
     }
 }

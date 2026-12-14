@@ -12,6 +12,27 @@ repositories {
     mavenCentral()
 }
 
+val edition: String = providers.gradleProperty("naf.edition").get()
+    .also { require(it in setOf("full", "modrinth", "hangar")) { "naf.edition must be full, modrinth or hangar, not $it" } }
+
+// Edition sources (src/full or src/lite) plus the generated BUILD_EDITION constant
+val generateEdition = tasks.register("generateEdition") {
+    val value = edition
+    val output = layout.buildDirectory.dir("generated/edition")
+    inputs.property("edition", value)
+    outputs.dir(output)
+    doLast {
+        output.get().file("io/github/jpdagostin0/noantifeatures/features/BuildEdition.kt").asFile.apply {
+            parentFile.mkdirs()
+            writeText("package io.github.jpdagostin0.noantifeatures.features\n\ninternal const val BUILD_EDITION = \"$value\"\n")
+        }
+    }
+}
+kotlin.sourceSets.main {
+    kotlin.srcDir(if (edition == "full") "src/full/kotlin" else "src/lite/kotlin")
+    kotlin.srcDir(generateEdition)
+}
+
 dependencies {
     compileOnly(kotlin("stdlib"))
     // Provided at runtime by Minecraft (client and server) and by Paper

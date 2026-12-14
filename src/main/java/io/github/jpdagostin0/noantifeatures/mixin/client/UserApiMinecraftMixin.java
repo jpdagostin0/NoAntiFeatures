@@ -1,7 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.mixin.client;
 
 import com.mojang.authlib.minecraft.UserApiService;
-import io.github.jpdagostin0.noantifeatures.features.Features;
 import io.github.jpdagostin0.noantifeatures.userapi.UserApiServices;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +14,8 @@ import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices;
 //?}
 
 /**
- * ignore_chat_restrictions, bypass_global_ban, disable_profanity_filter, elyby_stub_services:
+ * ignore_chat_restrictions, disable_profanity_filter, elyby_stub_services (the full edition adds
+ * GlobalBanMixin):
  * the client's UserApiService (and on 26.3+ its FriendsService) goes through UserApiServices.
  */
 @Mixin(Minecraft.class)
@@ -48,14 +48,6 @@ public abstract class UserApiMinecraftMixin {
     @Inject(method = "userProperties", at = @At("RETURN"), cancellable = true)
     private void noantifeatures$filterProperties(CallbackInfoReturnable<UserApiService.UserProperties> cir) {
         cir.setReturnValue(UserApiServices.filter(cir.getReturnValue()));
-    }
-    //?}
-
-    //? if >=1.20.2 {
-
-    @Inject(method = "isNameBanned", at = @At("HEAD"), cancellable = true)
-    private void noantifeatures$ignoreNameBan(CallbackInfoReturnable<Boolean> cir) {
-        if (Features.BYPASS_GLOBAL_BAN.isActive()) cir.setReturnValue(false);
     }
     //?}
 

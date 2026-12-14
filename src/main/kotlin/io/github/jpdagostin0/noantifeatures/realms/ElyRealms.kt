@@ -6,6 +6,7 @@ import io.github.jpdagostin0.noantifeatures.NoAntiFeatures
 import io.github.jpdagostin0.noantifeatures.advert.AdvertDiscovery
 import io.github.jpdagostin0.noantifeatures.advert.RealmsJson
 import io.github.jpdagostin0.noantifeatures.features.Features
+import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
 import io.github.jpdagostin0.noantifeatures.userapi.AuthServer
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
@@ -109,8 +110,17 @@ object ElyRealms {
         hidden += id
     }
 
+    /**
+     * Ely.by is only contacted for Ely.by sessions or once an Ely.by account is linked; Mojang
+     * sessions otherwise get just the servers joined through the invite code box.
+     */
+    private fun discovers(): Boolean = AuthServer.isElyBy || ElyAccount.isLinked
+
+    private fun adverts(): List<RealmEntry> =
+        if (discovers()) AdvertDiscovery.current().map { it.toEntry(clientVersion) } else emptyList()
+
     private fun known(): List<RealmEntry> =
-        (AdvertDiscovery.current().map { it.toEntry(clientVersion) } + JoinedServers.current())
+        (adverts() + JoinedServers.current())
             .filter { RealmsJson.idFor(it) !in hidden }
 
     private fun entries(path: String): List<RealmEntry> {
@@ -118,12 +128,14 @@ object ElyRealms {
         val minecraft: Minecraft = (Minecraft.getInstance() as Minecraft?) ?: return known()
         val nickname: String = (minecraft.user as net.minecraft.client.User?)?.name ?: return known()
         val list = path == "worlds" || path == "worlds/listUserWorldsOfType/any"
-        AdvertDiscovery.refresh(nickname)
+        val discover = discovers()
+        if (discover) AdvertDiscovery.refresh(nickname)
         // Realms requests normally run on worker threads; never wait on the render thread
         if (!list || minecraft.isSameThread) return known()
         // Discovery runs on its own thread meanwhile
         val joined = JoinedServers.refresh(resolver, protocol, PING_WAIT_MS)
-        val adverts = AdvertDiscovery.await(nickname, LIST_WAIT_MS).map { it.toEntry(clientVersion) }
+        val adverts =
+            if (discover) AdvertDiscovery.await(nickname, LIST_WAIT_MS).map { it.toEntry(clientVersion) } else emptyList()
         return (adverts + joined).filter { RealmsJson.idFor(it) !in hidden }
     }
 

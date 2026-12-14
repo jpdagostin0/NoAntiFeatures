@@ -25,6 +25,17 @@ repositories {
 
 apply(from = rootProject.file("gradle/mixin-index.gradle.kts"))
 
+val edition: String = providers.gradleProperty("naf.edition").get()
+    .also { require(it in setOf("full", "modrinth", "hangar")) { "naf.edition must be full, modrinth or hangar, not $it" } }
+// Full-edition-only code lives in src/full; store editions build src/lite instead (not versioned by Stonecutter)
+val editionSources = rootProject.file(if (edition == "full") "src/full" else "src/lite")
+sourceSets.main {
+    java.srcDir(editionSources.resolve("java"))
+    kotlin.srcDir(editionSources.resolve("kotlin"))
+}
+// Their translations go too
+val fullOnlyKeys = listOf("noantifeatures.feature.bypass_global_ban", "noantifeatures.feature.ignore_multiplayer_restrictions")
+
 val common: Configuration = configurations.create("common")
 
 dependencies {
@@ -97,6 +108,12 @@ kotlin {
 
 tasks {
     processResources {
+        val dropKeys = if (edition == "full") emptyList() else fullOnlyKeys
+        inputs.property("dropKeys", dropKeys)
+        filesMatching("assets/*/lang/*.json") {
+            filter { line: String -> if (dropKeys.any { "\"$it" in line }) null else line }
+        }
+
         fun MutableMap<String, String>.register(key: String, value: String) {
             inputs.property(key, value)
             set(key, value)

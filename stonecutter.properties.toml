@@ -2,7 +2,7 @@
 mod.id = "noantifeatures"
 mod.name = "NoAntiFeatures"
 mod.group = "io.github.jpdagostin0"
-mod.version = "1.0.1"
+mod.version = "1.0.2"
 mod.description = "Removes anti-features from Minecraft."
 mod.author = "jpdagostin0"
 mod.license = "BSD-2-Clause"

@@ -1,9 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.paper
 
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
-import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
-import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
-import io.github.jpdagostin0.noantifeatures.advert.AdvertPublisher
 import io.github.jpdagostin0.noantifeatures.features.Environment
 import io.github.jpdagostin0.noantifeatures.features.McVersion
 import io.github.jpdagostin0.noantifeatures.features.Platform
@@ -18,21 +15,14 @@ class NoAntiFeaturesPaper : JavaPlugin() {
         val environment = Environment(McVersion.parse(server.bukkitVersion), Platform.PAPER)
         val path = dataFolder.toPath().resolve("config.yml")
         ConfigManager.init(path, environment)
-        ElyAccount.store = TokenStores.create(dataFolder.toPath(), preferKeyring = false)
-        getCommand("noantifeatures")?.let { command ->
-            val elyby = ElyByCommand(this)
-            command.setExecutor(elyby)
-            command.tabCompleter = elyby
-        }
         logger.info("Loaded config from $path ($environment)")
         chat.enable()
-
-        // realms: keeps the advertising skin on the owner's ely.by profile in sync (elyby_advertise)
-        AdvertPublisher.start(dataFolder.toPath().resolve("advert.json"), server.minecraftVersion)
+        // Edition-specific: paper/src/elyby or paper/src/noelyby
+        PaperElyBy.enable(this)
     }
 
     override fun onDisable() {
-        AdvertPublisher.stop()
+        PaperElyBy.disable()
         chat.disable()
     }
 }

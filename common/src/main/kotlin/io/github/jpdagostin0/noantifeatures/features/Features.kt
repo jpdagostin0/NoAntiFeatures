@@ -19,7 +19,7 @@ object Features {
     private val client = setOf(CLIENT)
     private val servers = setOf(MOD_SERVER, PAPER)
 
-    private fun feature(
+    internal fun feature(
         id: String,
         category: Category,
         platforms: Set<Platform>,
@@ -40,8 +40,12 @@ object Features {
 
     // Client: account restrictions served by Mojang/Microsoft
     @JvmField val IGNORE_CHAT_RESTRICTIONS = feature("ignore_chat_restrictions", RESTRICTIONS, client, default = recommended)
-    @JvmField val BYPASS_GLOBAL_BAN = feature("bypass_global_ban", RESTRICTIONS, client, since = "1.19.1", default = recommended)
     @JvmField val DISABLE_PROFANITY_FILTER = feature("disable_profanity_filter", RESTRICTIONS, client, default = recommended)
+
+    // Features only the full (GitHub) edition ships; see src/full and src/lite
+    init {
+        EditionFeatures.register()
+    }
 
     // Ely.by
     @JvmField val ELYBY_STUB_SERVICES = feature("elyby_stub_services", ELYBY, client, default = recommended)

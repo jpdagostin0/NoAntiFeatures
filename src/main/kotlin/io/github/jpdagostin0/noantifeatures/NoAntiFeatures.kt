@@ -9,6 +9,7 @@ import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
 import io.github.jpdagostin0.noantifeatures.elyby.client.ElyFriendsService
 import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices
 //?}
+import io.github.jpdagostin0.noantifeatures.features.Edition
 import io.github.jpdagostin0.noantifeatures.features.Environment
 import io.github.jpdagostin0.noantifeatures.features.McVersion
 import io.github.jpdagostin0.noantifeatures.features.Platform
@@ -36,6 +37,9 @@ object NoAntiFeatures {
         if (client) FriendsServices.elyby = ElyFriendsService
         //?}
         LOGGER.info("Loaded config from {} ({})", path, environment)
+        if (!Edition.CURRENT.isFull) {
+            LOGGER.info("This is the {} edition, which leaves out some features. Full version: {}", Edition.CURRENT.id, Edition.FULL_VERSION_URL)
+        }
 
         // realms: advertising skin publisher (servers), discovery cache (clients)
         if (client) {
