@@ -24,8 +24,6 @@ profile unless set explicitly:
 - **Recommended** (default): everything below except `no_profile_key`.
 - **Maximal**: everything.
 
-Flags are checked when they act, so most changes apply without a restart.
-
 ### Client
 
 | Flag | What it does |
