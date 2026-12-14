@@ -145,6 +145,7 @@ publishMods {
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
+        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_OR_SERVER_PREFERS_BOTH
         minecraftVersions.addAll((sc.properties.raw("mod.mc_releases") as dev.kikugie.stonecutter.data.deserialization.SCList).map { it.toString() })
         requires("fabric-language-kotlin")
         optional("modmenu", "cloth-config")

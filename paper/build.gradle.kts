@@ -108,6 +108,7 @@ publishMods {
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
+        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.DEDICATED_SERVER_ONLY
         minecraftVersionRange {
             start = "1.19"
             end = newestRelease
