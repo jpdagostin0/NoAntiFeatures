@@ -1,6 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.userapi
 
-//? if >=26.2 {
+//? if >=26.3 {
 import com.mojang.authlib.services.FriendsService
 import com.mojang.authlib.services.FriendsService.ResultCode
 import com.mojang.authlib.services.response.FriendData
@@ -13,7 +13,7 @@ import java.util.UUID
 import java.util.function.Consumer
 
 /**
- * The client's FriendsService (26.2+), chosen per call:
+ * The client's FriendsService (26.3+), chosen per call:
  * 1. elyby_friends active, [elyby] set, playing on an Ely.by account with the site account linked:
  *    the Ely.by-backed service (its friend ids are Ely.by profiles, meaningless on Mojang);
  * 2. [UserApiServices.stubbing] (third-party auth, elyby_stub_services): [StubFriendsService];

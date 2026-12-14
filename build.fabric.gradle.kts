@@ -43,13 +43,13 @@ dependencies {
         exclude(group = "net.fabricmc", module = "fabric-loader")
         exclude(group = "net.fabricmc.fabric-api")
     }
-    for (dep in listOf(
-        "com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}",
-        "me.shedaniel.cloth:cloth-config-fabric:${sc.properties["deps.cloth_config"]}",
-    )) {
-        modCompileOnly(dep) { noFabric() }
-        modLocalRuntime(dep) { noFabric() }
-    }
+    val modmenu = "com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}"
+    val cloth = "me.shedaniel.cloth:cloth-config-fabric:${sc.properties["deps.cloth_config"]}"
+    modCompileOnly(cloth) { noFabric() }
+    modLocalRuntime(cloth) { noFabric() }
+    // Some Mod Menu releases depend on mods only published to their authors' mavens (placeholder-api)
+    modCompileOnly(modmenu) { isTransitive = false }
+    modLocalRuntime(modmenu) { isTransitive = false }
 
     // Shared config code (shaded, relocated Configurate), unpacked into this mod's classes below
     common(project(":common", "bundle"))
@@ -145,7 +145,7 @@ publishMods {
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
-        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_OR_SERVER_PREFERS_BOTH
+        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_OR_SERVER
         minecraftVersions.addAll((sc.properties.raw("mod.mc_releases") as dev.kikugie.stonecutter.data.deserialization.SCList).map { it.toString() })
         requires("fabric-language-kotlin")
         optional("modmenu", "cloth-config")

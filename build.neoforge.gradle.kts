@@ -68,6 +68,7 @@ neoForge {
         register("server") {
             gameDirectory = rootProject.file("run/${sc.current.project}")
             server()
+            programArgument("--nogui")
         }
     }
 }
@@ -106,6 +107,8 @@ tasks {
         }
 
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+        // NeoForge read META-INF/mods.toml before 1.20.5
+        if (sc.current.parsed < "1.20.5") filesMatching("META-INF/neoforge.mods.toml") { name = "mods.toml" }
 
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         filesMatching("*.mixins.json") { expand("java" to mixinJava) }
@@ -141,7 +144,7 @@ publishMods {
     modrinth {
         accessToken = providers.environmentVariable("MODRINTH_TOKEN")
         projectId = providers.environmentVariable("MODRINTH_PROJECT_ID")
-        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_OR_SERVER_PREFERS_BOTH
+        environment = me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment.CLIENT_OR_SERVER
         minecraftVersions.addAll((sc.properties.raw("mod.mc_releases") as dev.kikugie.stonecutter.data.deserialization.SCList).map { it.toString() })
         requires("kotlin-for-forge")
         optional("cloth-config")

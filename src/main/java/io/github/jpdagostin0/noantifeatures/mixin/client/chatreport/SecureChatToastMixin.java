@@ -22,7 +22,7 @@ import net.minecraft.client.gui.components.toasts.ToastManager;
 public class SecureChatToastMixin {
     @Inject(method = "addToast", at = @At("HEAD"), cancellable = true)
     private void noantifeatures$hideSecureChatToast(Toast toast, CallbackInfo ci) {
-        //? if >=1.20.2 {
+        //? if >=1.20.3 {
         boolean unsecure = toast instanceof SystemToast system && system.getToken() == SystemToast.SystemToastId.UNSECURE_SERVER_WARNING;
         //?} else {
         /*boolean unsecure = toast instanceof SystemToast system && system.getToken() == SystemToast.SystemToastIds.UNSECURE_SERVER_WARNING;

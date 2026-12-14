@@ -13,10 +13,10 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.multiplayer.resolver.ServerAddress
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver
 import java.util.concurrent.ConcurrentHashMap
-//? if >=1.21 {
+//? if >=1.20.2 {
 import com.mojang.realmsclient.client.RealmsError
 //?}
-//? if <1.21.11 {
+//? if <1.21.9 {
 /*import net.minecraft.client.User
 *///?}
 
@@ -55,7 +55,7 @@ object ElyRealms {
     @JvmStatic
     fun takeover(): Boolean = active && (AuthServer.isThirdParty || !mojangSession())
 
-    //? if <1.21.11 {
+    //? if <1.21.9 {
     /*private fun mojangSession() = Minecraft.getInstance().user.type == User.Type.MSA
     *///?} else {
     private fun mojangSession() = true
@@ -133,7 +133,7 @@ object ElyRealms {
     }
 
     private fun failure(status: Int, message: String): RealmsServiceException {
-        //? if >=1.21 {
+        //? if >=1.20.2 {
         return RealmsServiceException(RealmsError.CustomError.noPayload(status))
         //?} else {
         /*return RealmsServiceException(status, message)

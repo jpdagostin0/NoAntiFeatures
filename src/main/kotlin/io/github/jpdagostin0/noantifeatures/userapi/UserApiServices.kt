@@ -46,7 +46,7 @@ object UserApiServices {
 
     /**
      * Applies ignore_chat_restrictions, bypass_global_ban and disable_profanity_filter (and, on
-     * 26.2+, the Ely.by friends flags) to the account properties Minecraft reads.
+     * 26.3+, the Ely.by friends flags) to the account properties Minecraft reads.
      */
     @JvmStatic
     fun filter(properties: UserProperties): UserProperties {
@@ -54,7 +54,7 @@ object UserApiServices {
         if (Features.IGNORE_CHAT_RESTRICTIONS.isActive()) mask = mask or UNRESTRICT
         if (Features.BYPASS_GLOBAL_BAN.isActive()) mask = mask or UNBAN
         if (Features.DISABLE_PROFANITY_FILTER.isActive()) mask = mask or NO_PROFANITY
-        //? if >=26.2 {
+        //? if >=26.3 {
         if (FriendsServices.elyFriendsActive()) mask = mask or ELY_FRIENDS
         //?}
         if (mask == 0) return properties
@@ -66,12 +66,12 @@ object UserApiServices {
             flags += UserFlag.CHAT_ALLOWED
             flags += UserFlag.SERVERS_ALLOWED
             flags += UserFlag.REALMS_ALLOWED
-            //? if >=26.2 {
+            //? if >=26.3 {
             flags -= UserFlag.CHAT_FRIENDS_ONLY
             //?}
         }
         if (mask and NO_PROFANITY != 0) flags -= UserFlag.PROFANITY_FILTER_ENABLED
-        //? if >=26.2 {
+        //? if >=26.3 {
         if (mask and ELY_FRIENDS != 0) {
             flags += UserFlag.FRIENDS_ENABLED
             flags += UserFlag.ACCEPT_FRIEND_INVITES

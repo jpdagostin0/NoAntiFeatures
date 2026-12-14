@@ -1,5 +1,7 @@
 # NoAntiFeatures
 
+<img src="src/main/resources/assets/noantifeatures/icon.png" alt="NoAntiFeatures icon" width="128">
+
 [![Modrinth version](https://img.shields.io/modrinth/v/noantifeatures?logo=modrinth&label=Modrinth)](https://modrinth.com/mod/NoAntiFeatures)
 [![Modrinth downloads](https://img.shields.io/modrinth/dt/noantifeatures?logo=modrinth&label=downloads)](https://modrinth.com/mod/NoAntiFeatures)
 [![Hangar downloads](https://img.shields.io/hangar/dt/NoAntiFeatures?label=Hangar%20downloads)](https://hangar.papermc.io/jpdagostin0/NoAntiFeatures)
@@ -60,7 +62,7 @@ the OS keyring when one is available, never the password.
 | Flag | What it does |
 |------|--------------|
 | `elyby_stub_services` | Answers Mojang-only services (attributes, certificates, blocklist, reports, telemetry) locally instead of failing. |
-| `elyby_friends` | Fills the Friends List (26.2+) with your Ely.by friends: list, add, accept, remove, online status. |
+| `elyby_friends` | Fills the Friends List (26.3+) with your Ely.by friends: list, add, accept, remove, online status. |
 | `elyby_realms` | Makes the Realms menu work: lists servers your Ely.by friends advertise, and the invite code box (26.x) accepts a server address. Servers joined this way stay in the list with their live status and players. |
 | `elyby_advertise` | (Servers) Publishes the server's address as an advertising skin on the owner's Ely.by profile, so friends see it in their Realms menu. On Paper, link the account from the console with `/noantifeatures elyby link`. |
 
@@ -70,11 +72,27 @@ Joining a server through the Realms invite code box also works on Mojang account
 
 | Minecraft | Fabric | NeoForge | Java |
 |-----------|--------|----------|------|
-| 1.19.2    | yes    | -        | 17   |
-| 1.20.1    | yes    | -        | 17   |
-| 1.21.1    | yes    | yes      | 21   |
-| 1.21.11   | yes    | yes      | 21   |
-| 26.4      | yes    | yes      | 25   |
+| 1.19.1–1.19.2 | yes | - | 17 |
+| 1.19.3 | yes | - | 17 |
+| 1.19.4 | yes | - | 17 |
+| 1.20–1.20.1 | yes | - | 17 |
+| 1.20.2 | yes | - | 17 |
+| 1.20.3–1.20.4 | yes | yes | 17 |
+| 1.20.5–1.20.6 | yes | yes | 21 |
+| 1.21–1.21.1 | yes | yes | 21 |
+| 1.21.2–1.21.3 | yes | yes | 21 |
+| 1.21.4 | yes | yes | 21 |
+| 1.21.5 | yes | yes | 21 |
+| 1.21.6–1.21.8 | yes | yes | 21 |
+| 1.21.9–1.21.10 | yes | yes | 21 |
+| 1.21.11 | yes | yes | 21 |
+| 26.1–26.1.2 | yes | yes | 25 |
+| 26.2 | yes | yes | 25 |
+| 26.3 | yes | yes | 25 |
+| 26.4 | yes | yes | 25 |
+
+NeoForge jars target the last release of each row (1.21 and 1.21.1 both): NeoForge had no stable
+builds for the earlier ones. NeoForge 1.20.2 isn't supported.
 
 Paper: one plugin jar built against `paper-api` 1.19.4 (`api-version: 1.19`) for every Paper release since 1.19.
 

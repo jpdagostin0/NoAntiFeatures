@@ -1,6 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.mixin.client.chatreport;
 
-//? if <26.1 {
+//? if <26.4 {
 /*import io.github.jpdagostin0.noantifeatures.features.Features;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.social.PlayerEntry;

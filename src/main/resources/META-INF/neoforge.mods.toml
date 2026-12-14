@@ -10,6 +10,7 @@ version = "${version}"
 authors = "${author}"
 description = "${description}"
 displayURL = "${sources}"
+logoFile = "assets/noantifeatures/icon.png"
 
 [[mixins]]
 config = "noantifeatures.mixins.json"

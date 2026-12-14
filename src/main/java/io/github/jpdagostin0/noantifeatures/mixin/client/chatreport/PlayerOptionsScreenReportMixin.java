@@ -1,6 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.mixin.client.chatreport;
 
-//? if >=26.1 {
+//? if >=26.4 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.jpdagostin0.noantifeatures.features.Features;

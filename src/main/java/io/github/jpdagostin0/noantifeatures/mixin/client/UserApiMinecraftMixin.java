@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-//? if >=26.2 {
+//? if >=26.3 {
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.authlib.services.FriendsService;
 import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices;
@@ -16,11 +16,11 @@ import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices;
 
 /**
  * ignore_chat_restrictions, bypass_global_ban, disable_profanity_filter, elyby_stub_services:
- * the client's UserApiService (and on 26.2+ its FriendsService) goes through UserApiServices.
+ * the client's UserApiService (and on 26.3+ its FriendsService) goes through UserApiServices.
  */
 @Mixin(Minecraft.class)
 public abstract class UserApiMinecraftMixin {
-    //? if >=26.1 {
+    //? if >=26.2 {
     @Inject(method = "createUserApiService", at = @At("HEAD"), cancellable = true)
     private static void noantifeatures$skipRemoteUserApi(CallbackInfoReturnable<UserApiService> cir) {
         UserApiService stub = UserApiServices.skipRemote();
@@ -44,11 +44,14 @@ public abstract class UserApiMinecraftMixin {
     }
     *///?}
 
-    //? if >=1.20.2 {
+    //? if >=1.20.3 {
     @Inject(method = "userProperties", at = @At("RETURN"), cancellable = true)
     private void noantifeatures$filterProperties(CallbackInfoReturnable<UserApiService.UserProperties> cir) {
         cir.setReturnValue(UserApiServices.filter(cir.getReturnValue()));
     }
+    //?}
+
+    //? if >=1.20.2 {
 
     @Inject(method = "isNameBanned", at = @At("HEAD"), cancellable = true)
     private void noantifeatures$ignoreNameBan(CallbackInfoReturnable<Boolean> cir) {
@@ -56,7 +59,7 @@ public abstract class UserApiMinecraftMixin {
     }
     //?}
 
-    //? if >=26.2 {
+    //? if >=26.3 {
     @ModifyExpressionValue(
         method = "<init>",
         at = @At(

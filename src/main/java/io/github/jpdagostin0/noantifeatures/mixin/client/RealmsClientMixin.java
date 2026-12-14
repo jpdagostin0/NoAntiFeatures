@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(RealmsClient.class)
 public class RealmsClientMixin {
-    //? if >=26.1 {
+    //? if >=26.4 {
     @Inject(method = "execute(Lcom/mojang/realmsclient/client/Request;Z)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
     private void noantifeatures$answerLocally(Request<?> request, boolean requireOkResponse, CallbackInfoReturnable<String> cir) {
         String answer = ElyRealms.answer(((RealmsRequestAccessor) request).noantifeatures$getUrl());

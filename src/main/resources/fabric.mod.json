@@ -12,6 +12,7 @@
     "issues": "${sources}/issues"
   },
   "license": "${license}",
+  "icon": "assets/noantifeatures/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [

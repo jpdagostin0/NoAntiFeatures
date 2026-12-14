@@ -9,10 +9,10 @@ import io.github.jpdagostin0.noantifeatures.NoAntiFeatures
 import io.github.jpdagostin0.noantifeatures.features.Features
 import java.util.UUID
 import java.util.concurrent.Executor
-//? if >=1.20.2 {
+//? if >=1.20.3 {
 import com.mojang.authlib.exceptions.AuthenticationException
 //?}
-//? if >=26.1 {
+//? if >=26.3 {
 import com.mojang.authlib.services.request.AbuseReportRequest
 import com.mojang.authlib.services.response.KeyPairResponse
 //?} else {
@@ -29,7 +29,7 @@ import com.mojang.authlib.yggdrasil.response.KeyPairResponse
 class WrappedUserApiService(private val delegate: UserApiService) : UserApiService {
     private val elyStub: Boolean get() = AuthServer.isElyBy && UserApiServices.stubbing()
 
-    //? if >=1.20.2 {
+    //? if >=1.20.3 {
     // Minecraft caches this in a future; UserApiMinecraftMixin filters the properties on every read.
     override fun fetchProperties(): UserProperties {
         if (!UserApiServices.stubbing()) return delegate.fetchProperties()

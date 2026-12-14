@@ -1,6 +1,6 @@
 package io.github.jpdagostin0.noantifeatures.elyby.client
 
-//? if >=26.2 {
+//? if >=26.3 {
 import com.mojang.authlib.services.FriendsService
 import com.mojang.authlib.services.FriendsService.ResultCode
 import com.mojang.authlib.services.response.FriendData
@@ -21,7 +21,7 @@ import java.util.UUID
 import java.util.function.Consumer
 
 /**
- * The vanilla Friends List (26.2+) backed by the linked account's ely.by site friends.
+ * The vanilla Friends List (26.3+) backed by the linked account's ely.by site friends.
  * Ely.by friends are site users; their Minecraft profile ids come from the Ely.by authserver.
  * Presence is the site's online/offline flag (Ely.by has no in-game presence; ours isn't published).
  * Plugged in through FriendsServices.elyby (see docs/STATUS.md, elyby section).

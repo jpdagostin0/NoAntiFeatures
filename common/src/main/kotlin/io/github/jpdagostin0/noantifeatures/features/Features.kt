@@ -45,7 +45,7 @@ object Features {
 
     // Ely.by
     @JvmField val ELYBY_STUB_SERVICES = feature("elyby_stub_services", ELYBY, client, default = recommended)
-    @JvmField val ELYBY_FRIENDS = feature("elyby_friends", ELYBY, client, since = "26.2", default = recommended)
+    @JvmField val ELYBY_FRIENDS = feature("elyby_friends", ELYBY, client, since = "26.3", default = recommended)
     @JvmField val ELYBY_REALMS = feature("elyby_realms", ELYBY, client, default = recommended)
     @JvmField val ELYBY_ADVERTISE = feature("elyby_advertise", ELYBY, servers, default = recommended)
 

@@ -5,7 +5,7 @@ import io.github.jpdagostin0.noantifeatures.advert.AdvertPublisher
 import io.github.jpdagostin0.noantifeatures.config.ConfigManager
 import io.github.jpdagostin0.noantifeatures.elyby.ElyAccount
 import io.github.jpdagostin0.noantifeatures.elyby.TokenStores
-//? if >=26.2 {
+//? if >=26.3 {
 import io.github.jpdagostin0.noantifeatures.elyby.client.ElyFriendsService
 import io.github.jpdagostin0.noantifeatures.userapi.FriendsServices
 //?}
@@ -31,7 +31,7 @@ object NoAntiFeatures {
         val path = configDir.resolve("$MOD_ID.yml")
         ConfigManager.init(path, environment)
         ElyAccount.store = TokenStores.create(configDir, preferKeyring = client)
-        //? if >=26.2 {
+        //? if >=26.3 {
         // The vanilla Friends List uses the Ely.by friends while elyby_friends is active
         if (client) FriendsServices.elyby = ElyFriendsService
         //?}

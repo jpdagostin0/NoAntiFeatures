@@ -2,7 +2,7 @@
 mod.id = "noantifeatures"
 mod.name = "NoAntiFeatures"
 mod.group = "io.github.jpdagostin0"
-mod.version = "1.0.0"
+mod.version = "1.0.1"
 mod.description = "Removes anti-features from Minecraft."
 mod.author = "jpdagostin0"
 mod.license = "BSD-2-Clause"
@@ -14,13 +14,33 @@ loomx.loom_version = "1.20.2"
 
 
 ["1.19.2"]
-mod.mc_releases = ["1.19.2"]
+mod.mc_releases = ["1.19.1", "1.19.2"]
 
 [fabric."1.19.2"]
-mod.mc_compat = "1.19.2"
+mod.mc_compat = ">=1.19.1 <=1.19.2"
 deps.fabric_api = "0.77.0+1.19.2"
 deps.modmenu = "4.1.2"
 deps.cloth_config = "8.3.134"
+
+
+["1.19.3"]
+mod.mc_releases = ["1.19.3"]
+
+[fabric."1.19.3"]
+mod.mc_compat = "1.19.3"
+deps.fabric_api = "0.76.1+1.19.3"
+deps.modmenu = "5.1.0"
+deps.cloth_config = "9.1.104"
+
+
+["1.19.4"]
+mod.mc_releases = ["1.19.4"]
+
+[fabric."1.19.4"]
+mod.mc_compat = "1.19.4"
+deps.fabric_api = "0.87.2+1.19.4"
+deps.modmenu = "6.3.1"
+deps.cloth_config = "10.1.135"
 
 
 ["1.20.1"]
@@ -33,6 +53,52 @@ deps.modmenu = "7.2.2"
 deps.cloth_config = "11.1.136"
 
 
+["1.20.2"]
+mod.mc_releases = ["1.20.2"]
+
+[fabric."1.20.2"]
+mod.mc_compat = "1.20.2"
+deps.fabric_api = "0.91.6+1.20.2"
+deps.modmenu = "8.0.1"
+deps.cloth_config = "12.0.137"
+
+
+
+
+["1.20.4"]
+mod.mc_releases = ["1.20.3", "1.20.4"]
+
+[fabric."1.20.4"]
+mod.mc_compat = ">=1.20.3 <=1.20.4"
+deps.fabric_api = "0.97.3+1.20.4"
+deps.modmenu = "9.2.0"
+deps.cloth_config = "13.0.138"
+
+
+[neoforge."1.20.4"]
+mod.mc_compat = "[1.20.4]"
+deps.neo_loader = "20.4.253"
+deps.kotlin_for_forge = "4.13.0"
+deps.cloth_config = "13.0.138"
+
+
+["1.20.6"]
+mod.mc_releases = ["1.20.5", "1.20.6"]
+
+[fabric."1.20.6"]
+mod.mc_compat = ">=1.20.5 <=1.20.6"
+deps.fabric_api = "0.100.8+1.20.6"
+deps.modmenu = "10.0.0"
+deps.cloth_config = "14.0.139"
+
+
+[neoforge."1.20.6"]
+mod.mc_compat = "[1.20.6]"
+deps.neo_loader = "20.6.144"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "14.0.139"
+
+
 ["1.21.1"]
 mod.mc_releases = ["1.21", "1.21.1"]
 
@@ -42,11 +108,97 @@ deps.fabric_api = "0.116.19+1.21.1"
 deps.modmenu = "11.0.5"
 deps.cloth_config = "15.0.140"
 
+
 [neoforge."1.21.1"]
 mod.mc_compat = "[1.21, 1.21.1]"
 deps.neo_loader = "21.1.268"
 deps.kotlin_for_forge = "5.13.0"
 deps.cloth_config = "15.0.140"
+
+
+["1.21.3"]
+mod.mc_releases = ["1.21.2", "1.21.3"]
+
+[fabric."1.21.3"]
+mod.mc_compat = ">=1.21.2 <=1.21.3"
+deps.fabric_api = "0.114.1+1.21.3"
+deps.modmenu = "12.0.1"
+deps.cloth_config = "16.0.143"
+
+
+[neoforge."1.21.3"]
+mod.mc_compat = "[1.21.3]"
+deps.neo_loader = "21.3.100"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "16.0.143"
+
+
+["1.21.4"]
+mod.mc_releases = ["1.21.4"]
+
+[fabric."1.21.4"]
+mod.mc_compat = "1.21.4"
+deps.fabric_api = "0.119.4+1.21.4"
+deps.modmenu = "13.0.4"
+deps.cloth_config = "17.0.144"
+
+
+[neoforge."1.21.4"]
+mod.mc_compat = "[1.21.4]"
+deps.neo_loader = "21.4.161"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "17.0.144"
+
+
+["1.21.5"]
+mod.mc_releases = ["1.21.5"]
+
+[fabric."1.21.5"]
+mod.mc_compat = "1.21.5"
+deps.fabric_api = "0.128.2+1.21.5"
+deps.modmenu = "14.0.2"
+deps.cloth_config = "18.0.145"
+
+
+[neoforge."1.21.5"]
+mod.mc_compat = "[1.21.5]"
+deps.neo_loader = "21.5.101"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "18.0.145"
+
+
+["1.21.8"]
+mod.mc_releases = ["1.21.6", "1.21.7", "1.21.8"]
+
+[fabric."1.21.8"]
+mod.mc_compat = ">=1.21.6 <=1.21.8"
+deps.fabric_api = "0.136.1+1.21.8"
+deps.modmenu = "15.0.2"
+deps.cloth_config = "19.0.167"
+
+
+[neoforge."1.21.8"]
+mod.mc_compat = "[1.21.8]"
+deps.neo_loader = "21.8.57"
+deps.kotlin_for_forge = "5.13.0"
+deps.cloth_config = "19.0.167"
+
+
+["1.21.10"]
+mod.mc_releases = ["1.21.9", "1.21.10"]
+
+[fabric."1.21.10"]
+mod.mc_compat = ">=1.21.9 <=1.21.10"
+deps.fabric_api = "0.138.4+1.21.10"
+deps.modmenu = "16.0.1"
+deps.cloth_config = "20.0.168"
+
+
+[neoforge."1.21.10"]
+mod.mc_compat = "[1.21.10]"
+deps.neo_loader = "21.10.64"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "20.0.168"
 
 
 ["1.21.11"]
@@ -58,11 +210,63 @@ deps.fabric_api = "0.141.7+1.21.11"
 deps.modmenu = "17.0.1"
 deps.cloth_config = "21.11.153"
 
+
 [neoforge."1.21.11"]
 mod.mc_compat = "[1.21.11]"
 deps.neo_loader = "21.11.48"
 deps.kotlin_for_forge = "6.6.0"
 deps.cloth_config = "21.11.153"
+
+
+["26.1.2"]
+mod.mc_releases = ["26.1", "26.1.1", "26.1.2"]
+
+[fabric."26.1.2"]
+mod.mc_compat = ">=26.1 <=26.1.2"
+deps.fabric_api = "0.155.5+26.1.2"
+deps.modmenu = "18.0.2"
+deps.cloth_config = "26.1.170"
+
+
+[neoforge."26.1.2"]
+mod.mc_compat = "[26.1.2]"
+deps.neo_loader = "26.1.2.130"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "26.1.170"
+
+
+["26.2"]
+mod.mc_releases = ["26.2"]
+
+[fabric."26.2"]
+mod.mc_compat = "~26.2"
+deps.fabric_api = "0.161.2+26.2"
+deps.modmenu = "20.0.5"
+deps.cloth_config = "26.2.171"
+
+
+[neoforge."26.2"]
+mod.mc_compat = "[26.2, 26.3)"
+deps.neo_loader = "26.2.0.95"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "26.2.171"
+
+
+["26.3"]
+mod.mc_releases = ["26.3"]
+
+[fabric."26.3"]
+mod.mc_compat = "~26.3"
+deps.fabric_api = "0.169.4+26.3"
+deps.modmenu = "21.0.3"
+deps.cloth_config = "26.3.172"
+
+
+[neoforge."26.3"]
+mod.mc_compat = "[26.3, 26.4)"
+deps.neo_loader = "26.3.0.119"
+deps.kotlin_for_forge = "6.6.0"
+deps.cloth_config = "26.3.172"
 
 
 ["26.4"]
@@ -73,6 +277,7 @@ mod.mc_compat = "~26.4"
 deps.fabric_api = "0.169.3+26.4"
 deps.modmenu = "22.0.0-rc.1"
 deps.cloth_config = "26.4.162"
+
 
 [neoforge."26.4"]
 mod.mc_compat = "[26.4, 26.5)"

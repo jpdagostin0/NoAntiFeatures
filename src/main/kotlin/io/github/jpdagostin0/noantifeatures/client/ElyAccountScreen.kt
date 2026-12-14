@@ -149,7 +149,7 @@ class ElyAccountScreen(private val parent: Screen?) : Screen(Component.translata
     }
 
     override fun onClose() {
-        //? if >=26.1 {
+        //? if >=26.2 {
         minecraft.gui.setScreen(parent)
         //?} else
         //minecraft!!.setScreen(parent)
@@ -166,7 +166,7 @@ class ElyAccountScreen(private val parent: Screen?) : Screen(Component.translata
 
         /** Draws every character as `*`; the real value stays in the box. */
         private fun mask(box: EditBox) {
-            //? if >=1.21.11 {
+            //? if >=1.21.9 {
             box.addFormatter { text, _ -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY) }
             //?} else {
             /*box.setFormatter { text, _ -> FormattedCharSequence.forward("*".repeat(text.length), Style.EMPTY) }
@@ -183,7 +183,7 @@ class ElyAccountScreen(private val parent: Screen?) : Screen(Component.translata
         @JvmStatic
         fun addOpenButton(screen: Screen) {
             val open = button(Component.translatable("noantifeatures.elyby.open"), 6, 6, 100) {
-                //? if >=26.1 {
+                //? if >=26.2 {
                 Minecraft.getInstance().gui.setScreen(ElyAccountScreen(screen))
                 //?} else
                 //Minecraft.getInstance().setScreen(ElyAccountScreen(screen))
